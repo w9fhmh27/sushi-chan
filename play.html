@@ -2228,6 +2228,74 @@ body::before {
   font-weight: 900;
   color: var(--ink);
 }
+.revive-cards-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.revive-cards-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: #7c4d21;
+  text-align: center;
+}
+.revive-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.revive-card-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 11px 6px 10px;
+  border-radius: 16px;
+  border: 2.5px solid #59351c;
+  background: linear-gradient(180deg, #fffdf6 0%, #f7e9cc 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.92), 0 4px 0 #59351c;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.12s ease;
+}
+.revive-card-btn.card-wild {
+  background: linear-gradient(180deg, #fff8cc 0%, #ffd55c 100%);
+}
+.revive-card-btn.card-clear {
+  background: linear-gradient(180deg, #e8fff3 0%, #b7f0d2 100%);
+}
+.revive-card-btn.card-shuffle {
+  background: linear-gradient(180deg, #eef6ff 0%, #c7e0ff 100%);
+}
+.revive-card-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  filter: brightness(1.04);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.96), 0 6px 0 #59351c;
+}
+.revive-card-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #59351c;
+}
+.revive-card-icon {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.revive-card-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: #4a2a14;
+  line-height: 1.2;
+}
+.revive-card-desc {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7c522c;
+}
+
 .modal-btn-stack {
   width: 100%;
   display: flex;
@@ -2424,10 +2492,27 @@ body::before {
         <h2 class="result-title fail">寿司盘满啦！</h2>
         <p class="result-desc" id="gameover-desc">就差一点点！再来一把！</p>
         <div class="result-stats" id="gameover-stats"></div>
+        <div class="revive-cards-section" id="revive-cards-section">
+          <div class="revive-cards-title">🃏 选 1 张救援卡复活（每局限1次）</div>
+          <div class="revive-cards-grid">
+            <button class="revive-card-btn card-wild" data-revive-card="wild_clear">
+              <span class="revive-card-icon">✨</span>
+              <span class="revive-card-name">万能消组卡</span>
+              <span class="revive-card-desc">直接消1组</span>
+            </button>
+            <button class="revive-card-btn card-clear" data-revive-card="clear_three">
+              <span class="revive-card-icon">🧹</span>
+              <span class="revive-card-name">腾位卡</span>
+              <span class="revive-card-desc">腾出3个空位</span>
+            </button>
+            <button class="revive-card-btn card-shuffle" data-revive-card="shuffle_rescue">
+              <span class="revive-card-icon">🔀</span>
+              <span class="revive-card-name">洗牌救场卡</span>
+              <span class="revive-card-desc">腾2位+洗牌</span>
+            </button>
+          </div>
+        </div>
         <div class="modal-btn-stack">
-          <button id="btn-revive" class="btn-revive-cta">
-            <span>🔥 退回3盘到滚动带复活！（每局限1次）</span>
-          </button>
           <button id="btn-retry" class="btn-primary-cta full">
             <span class="cta-main">🔄 再来一局</span>
           </button>
@@ -5203,21 +5288,105 @@ function useItemShuffle() {
   updateGameHUD();
 }
 
-function reviveToBelt() {
-  const movable = state.dock.filter(id => !state.matchingIds.has(id)).slice(0, 3);
+function returnDockTilesToBelt(count) {
+  const movable = state.dock.filter(id => !state.matchingIds.has(id)).slice(-count);
   movable.forEach((id) => {
     const idx = state.dock.indexOf(id);
     if (idx !== -1) state.dock.splice(idx, 1);
     const tile = getTileById(id);
     if (tile) {
       tile.status = 'belt';
-      tile.plateColor = isWildType(tile.type) ? 2 : (Math.floor(Math.random() * 3));
-      addTileToBeltDom(tile);
+      addTileToBeltDom(tile, true);
     }
   });
-  sound.playItem();
+  return movable.length;
+}
+
+function shuffleBoardAndBeltFree() {
+  const shuffleTargets = state.tiles.filter(t => t.status === 'board' || t.status === 'belt');
+  if (shuffleTargets.length < 2) return;
+  const types = shuffleTargets.map(t => t.type);
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  shuffleTargets.forEach((tile, idx) => {
+    tile.type = types[idx];
+    const typeInfo = getTileType(tile.type);
+    if (tile.status === 'board') {
+      const el = state.boardDomMap.get(tile.id);
+      if (el) {
+        el.classList.toggle('is-wild', isWildType(tile.type));
+        const inner = el.querySelector('.tile-inner');
+        if (inner) inner.innerHTML = typeInfo.svg;
+      }
+    } else if (tile.status === 'belt') {
+      const entry = state.beltDomMap.get(tile.id);
+      if (entry) {
+        entry.el.classList.toggle('is-wild', isWildType(tile.type));
+        const inner = entry.el.querySelector('.tile-inner');
+        if (inner) inner.innerHTML = typeInfo.svg;
+      }
+    }
+  });
+}
+
+function reviveWithCard(cardType) {
+  if (state.reviveUsed) return;
+  state.reviveUsed = true;
+  state.gameOver = false;
+  save.stats.revivesUsed = (save.stats.revivesUsed || 0) + 1;
+  writeSave();
+  closeModal('modal-gameover');
+
+  if (cardType === 'wild_clear') {
+    // Find any pair in the dock and clear it immediately (+ pull its 3rd partner to keep exact /3 parity!)
+    const groups = {};
+    for (const id of state.dock) {
+      if (state.matchingIds.has(id)) continue;
+      const t = getTileById(id);
+      if (t && !isWildType(t.type)) {
+        if (!groups[t.type]) groups[t.type] = [];
+        groups[t.type].push(id);
+      }
+    }
+    const pairType = Object.keys(groups).find(k => groups[k].length >= 2);
+    if (pairType) {
+      const pairIds = groups[pairType].slice(0, 2);
+      const firstSlot = Math.max(0, state.dock.indexOf(pairIds[0]));
+      pairIds.forEach((id) => {
+        const idx = state.dock.indexOf(id);
+        if (idx !== -1) state.dock.splice(idx, 1);
+        const t = getTileById(id);
+        if (t) t.status = 'cleared';
+      });
+      pullHiddenPartnerForWild(pairType, firstSlot);
+      const typeInfo = getTileType(pairType);
+      addRunScore(200);
+      sound.playMatch(2);
+      spawnMatchParticles(firstSlot, typeInfo.accent, 2, 200, '✨ 万能消组复活！');
+      showToast('✨ 万能消组卡生效，已复活！');
+    } else {
+      // Fallback if all 6 plates in dock are distinct: free 2 slots + gift 1 Wild card!
+      returnDockTilesToBelt(2);
+      state.items.wild += 1;
+      sound.playItem();
+      showToast('✨ 腾出 2 格并获赠 1 张万能卡！');
+    }
+  } else if (cardType === 'shuffle_rescue') {
+    returnDockTilesToBelt(2);
+    shuffleBoardAndBeltFree();
+    sound.playItem();
+    showToast('🔀 已腾出 2 格并全场洗牌复活！');
+  } else {
+    returnDockTilesToBelt(3);
+    sound.playItem();
+    showToast('🧹 已腾出 3 个空位复活！');
+  }
+
   renderDock(true);
   updateGameHUD();
+  checkWinOrLose();
 }
 
 function openOmikujiFor(itemKey) {
@@ -5259,9 +5428,10 @@ function showGameOverModal() {
     </div>
   `;
 
-  const reviveBtn = $('btn-revive');
-  reviveBtn.disabled = state.reviveUsed;
-  reviveBtn.style.display = state.reviveUsed ? 'none' : 'block';
+  const reviveSection = $('revive-cards-section');
+  if (reviveSection) {
+    reviveSection.style.display = state.reviveUsed ? 'none' : 'flex';
+  }
   updateHomeUI();
   openModal('modal-gameover');
 }
@@ -5385,15 +5555,10 @@ function bindEvents() {
     startRun(2, true);
   });
 
-  $('btn-revive').addEventListener('click', () => {
-    if (state.reviveUsed) return;
-    state.reviveUsed = true;
-    state.gameOver = false;
-    save.stats.revivesUsed = (save.stats.revivesUsed || 0) + 1;
-    writeSave();
-    closeModal('modal-gameover');
-    reviveToBelt();
-    showToast(TEXT.toastRevived);
+  document.querySelectorAll('[data-revive-card]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      reviveWithCard(btn.getAttribute('data-revive-card'));
+    });
   });
 
   $('btn-retry').addEventListener('click', () => {

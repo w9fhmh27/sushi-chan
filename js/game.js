@@ -1526,21 +1526,105 @@ function useItemShuffle() {
   updateGameHUD();
 }
 
-function reviveToBelt() {
-  const movable = state.dock.filter(id => !state.matchingIds.has(id)).slice(0, 3);
+function returnDockTilesToBelt(count) {
+  const movable = state.dock.filter(id => !state.matchingIds.has(id)).slice(-count);
   movable.forEach((id) => {
     const idx = state.dock.indexOf(id);
     if (idx !== -1) state.dock.splice(idx, 1);
     const tile = getTileById(id);
     if (tile) {
       tile.status = 'belt';
-      tile.plateColor = isWildType(tile.type) ? 2 : (Math.floor(Math.random() * 3));
-      addTileToBeltDom(tile);
+      addTileToBeltDom(tile, true);
     }
   });
-  sound.playItem();
+  return movable.length;
+}
+
+function shuffleBoardAndBeltFree() {
+  const shuffleTargets = state.tiles.filter(t => t.status === 'board' || t.status === 'belt');
+  if (shuffleTargets.length < 2) return;
+  const types = shuffleTargets.map(t => t.type);
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  shuffleTargets.forEach((tile, idx) => {
+    tile.type = types[idx];
+    const typeInfo = getTileType(tile.type);
+    if (tile.status === 'board') {
+      const el = state.boardDomMap.get(tile.id);
+      if (el) {
+        el.classList.toggle('is-wild', isWildType(tile.type));
+        const inner = el.querySelector('.tile-inner');
+        if (inner) inner.innerHTML = typeInfo.svg;
+      }
+    } else if (tile.status === 'belt') {
+      const entry = state.beltDomMap.get(tile.id);
+      if (entry) {
+        entry.el.classList.toggle('is-wild', isWildType(tile.type));
+        const inner = entry.el.querySelector('.tile-inner');
+        if (inner) inner.innerHTML = typeInfo.svg;
+      }
+    }
+  });
+}
+
+function reviveWithCard(cardType) {
+  if (state.reviveUsed) return;
+  state.reviveUsed = true;
+  state.gameOver = false;
+  save.stats.revivesUsed = (save.stats.revivesUsed || 0) + 1;
+  writeSave();
+  closeModal('modal-gameover');
+
+  if (cardType === 'wild_clear') {
+    // Find any pair in the dock and clear it immediately (+ pull its 3rd partner to keep exact /3 parity!)
+    const groups = {};
+    for (const id of state.dock) {
+      if (state.matchingIds.has(id)) continue;
+      const t = getTileById(id);
+      if (t && !isWildType(t.type)) {
+        if (!groups[t.type]) groups[t.type] = [];
+        groups[t.type].push(id);
+      }
+    }
+    const pairType = Object.keys(groups).find(k => groups[k].length >= 2);
+    if (pairType) {
+      const pairIds = groups[pairType].slice(0, 2);
+      const firstSlot = Math.max(0, state.dock.indexOf(pairIds[0]));
+      pairIds.forEach((id) => {
+        const idx = state.dock.indexOf(id);
+        if (idx !== -1) state.dock.splice(idx, 1);
+        const t = getTileById(id);
+        if (t) t.status = 'cleared';
+      });
+      pullHiddenPartnerForWild(pairType, firstSlot);
+      const typeInfo = getTileType(pairType);
+      addRunScore(200);
+      sound.playMatch(2);
+      spawnMatchParticles(firstSlot, typeInfo.accent, 2, 200, '✨ 万能消组复活！');
+      showToast('✨ 万能消组卡生效，已复活！');
+    } else {
+      // Fallback if all 6 plates in dock are distinct: free 2 slots + gift 1 Wild card!
+      returnDockTilesToBelt(2);
+      state.items.wild += 1;
+      sound.playItem();
+      showToast('✨ 腾出 2 格并获赠 1 张万能卡！');
+    }
+  } else if (cardType === 'shuffle_rescue') {
+    returnDockTilesToBelt(2);
+    shuffleBoardAndBeltFree();
+    sound.playItem();
+    showToast('🔀 已腾出 2 格并全场洗牌复活！');
+  } else {
+    returnDockTilesToBelt(3);
+    sound.playItem();
+    showToast('🧹 已腾出 3 个空位复活！');
+  }
+
   renderDock(true);
   updateGameHUD();
+  checkWinOrLose();
 }
 
 function openOmikujiFor(itemKey) {
@@ -1582,9 +1666,10 @@ function showGameOverModal() {
     </div>
   `;
 
-  const reviveBtn = $('btn-revive');
-  reviveBtn.disabled = state.reviveUsed;
-  reviveBtn.style.display = state.reviveUsed ? 'none' : 'block';
+  const reviveSection = $('revive-cards-section');
+  if (reviveSection) {
+    reviveSection.style.display = state.reviveUsed ? 'none' : 'flex';
+  }
   updateHomeUI();
   openModal('modal-gameover');
 }
@@ -1708,15 +1793,10 @@ function bindEvents() {
     startRun(2, true);
   });
 
-  $('btn-revive').addEventListener('click', () => {
-    if (state.reviveUsed) return;
-    state.reviveUsed = true;
-    state.gameOver = false;
-    save.stats.revivesUsed = (save.stats.revivesUsed || 0) + 1;
-    writeSave();
-    closeModal('modal-gameover');
-    reviveToBelt();
-    showToast(TEXT.toastRevived);
+  document.querySelectorAll('[data-revive-card]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      reviveWithCard(btn.getAttribute('data-revive-card'));
+    });
   });
 
   $('btn-retry').addEventListener('click', () => {

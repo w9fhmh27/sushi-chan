@@ -196,10 +196,27 @@
         <h2 class="result-title fail">寿司盘满啦！</h2>
         <p class="result-desc" id="gameover-desc">就差一点点！再来一把！</p>
         <div class="result-stats" id="gameover-stats"></div>
+        <div class="revive-cards-section" id="revive-cards-section">
+          <div class="revive-cards-title">🃏 选 1 张救援卡复活（每局限1次）</div>
+          <div class="revive-cards-grid">
+            <button class="revive-card-btn card-wild" data-revive-card="wild_clear">
+              <span class="revive-card-icon">✨</span>
+              <span class="revive-card-name">万能消组卡</span>
+              <span class="revive-card-desc">直接消1组</span>
+            </button>
+            <button class="revive-card-btn card-clear" data-revive-card="clear_three">
+              <span class="revive-card-icon">🧹</span>
+              <span class="revive-card-name">腾位卡</span>
+              <span class="revive-card-desc">腾出3个空位</span>
+            </button>
+            <button class="revive-card-btn card-shuffle" data-revive-card="shuffle_rescue">
+              <span class="revive-card-icon">🔀</span>
+              <span class="revive-card-name">洗牌救场卡</span>
+              <span class="revive-card-desc">腾2位+洗牌</span>
+            </button>
+          </div>
+        </div>
         <div class="modal-btn-stack">
-          <button id="btn-revive" class="btn-revive-cta">
-            <span>🔥 退回3盘到滚动带复活！（每局限1次）</span>
-          </button>
           <button id="btn-retry" class="btn-primary-cta full">
             <span class="cta-main">🔄 再来一局</span>
           </button>
