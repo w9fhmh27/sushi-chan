@@ -101,7 +101,7 @@
         </div>
       </div>
 
-      <!-- BOTTOM 6-SLOT SUSHI TRAY (Full-width, NO staging area!) -->
+      <!-- BOTTOM 6-SLOT WOODEN TABLE TRAY (Clean bottom — power-up cards now appear dynamically in gameplay flow!) -->
       <div class="dock-wrapper">
         <div id="dock" class="dock">
           <div class="dock-slot"></div>
@@ -112,25 +112,6 @@
           <div class="dock-slot"></div>
         </div>
       </div>
-
-      <!-- 3 Power-Up Cards: 撤回卡 / 洗牌卡 / 万能卡 -->
-      <footer class="powerups-bar">
-        <button id="btn-item-undo" class="powerup-btn">
-          <span class="powerup-icon">↩️</span>
-          <span class="powerup-label">撤回卡</span>
-          <span class="powerup-badge" id="badge-undo">1</span>
-        </button>
-        <button id="btn-item-shuffle" class="powerup-btn">
-          <span class="powerup-icon">🔀</span>
-          <span class="powerup-label">洗牌卡</span>
-          <span class="powerup-badge" id="badge-shuffle">1</span>
-        </button>
-        <button id="btn-item-wild" class="powerup-btn powerup-wild">
-          <span class="powerup-icon">✨</span>
-          <span class="powerup-label">万能卡</span>
-          <span class="powerup-badge" id="badge-wild">1</span>
-        </button>
-      </footer>
     </section>
 
     <!-- Toast Notification -->
@@ -243,16 +224,30 @@
       </div>
     </div>
 
-    <!-- Omikuji Free Item Recharge Modal -->
-    <div id="modal-omikuji" class="modal-overlay">
+    <!-- In-Flow Power-Up Card Picker Modal (Triggered by tapping gleaming Card Plate on conveyor belt!) -->
+    <div id="modal-card-pick" class="modal-overlay">
       <div class="modal-card modal-center">
-        <div class="result-emoji">⛩️🎋✨</div>
-        <h2 class="result-title">板前幸运签！</h2>
-        <p class="result-desc">抽一支幸运签，免费补充 1 次道具！（本局每个道具限补给 1 次）</p>
-        <button id="btn-draw-omikuji" class="btn-primary-cta full">
-          <span class="cta-main">🎋 抽签补充道具！</span>
-        </button>
-        <button class="btn-secondary full" data-close="modal-omikuji">先不用</button>
+        <div class="result-emoji">🃏✨</div>
+        <h2 class="result-title">板前道具选卡！</h2>
+        <p class="result-desc">任选 1 张卡立刻生效，助你连消通关！</p>
+        <div class="revive-cards-grid" style="width:100%">
+          <button id="btn-flow-undo" class="revive-card-btn card-clear" data-flow-card="undo">
+            <span class="revive-card-icon">↩️</span>
+            <span class="revive-card-name">撤回卡</span>
+            <span class="revive-card-desc">退回最后2盘</span>
+          </button>
+          <button id="btn-flow-shuffle" class="revive-card-btn card-shuffle" data-flow-card="shuffle">
+            <span class="revive-card-icon">🔀</span>
+            <span class="revive-card-name">洗牌卡</span>
+            <span class="revive-card-desc">重洗全场牌面</span>
+          </button>
+          <button id="btn-flow-wild" class="revive-card-btn card-wild" data-flow-card="wild">
+            <span class="revive-card-icon">✨</span>
+            <span class="revive-card-name">万能卡</span>
+            <span class="revive-card-desc">召唤金箔万能</span>
+          </button>
+        </div>
+        <button class="btn-secondary full" data-close="modal-card-pick">先留着</button>
       </div>
     </div>
 

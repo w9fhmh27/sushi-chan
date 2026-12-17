@@ -1165,6 +1165,44 @@ body::before {
   transform: scale(0.93);
 }
 
+/* Gleaming Golden In-Flow Card Plate gliding down the conveyor belt! */
+.belt-plate.is-card-plate .tile-inner {
+  background: radial-gradient(circle at 34% 26%, #fffbe0 0%, #ffe67a 58%, #f5b922 100%) !important;
+  border: 2.5px solid #7a4508;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 240, 0.9),
+    0 4px 0 #b8760b,
+    0 6px 0 #59351c,
+    0 0 18px rgba(255, 210, 62, 0.85);
+  animation: cardPlatePulse 1.4s ease-in-out infinite;
+}
+.card-plate-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 1px;
+  pointer-events: none;
+}
+.card-plate-emoji {
+  font-size: calc(var(--plate-size) * 0.42);
+  filter: drop-shadow(0 2px 2px rgba(120, 60, 8, 0.25));
+}
+.card-plate-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: #fffdf5;
+  background: #d9383a;
+  border: 1.5px solid #59351c;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+@keyframes cardPlatePulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.06); filter: brightness(1.08); }
+}
+
 /* ================= CARVED JAPANESE WOODEN TABLE 6-SLOT TRAY (木质桌子) ================= */
 .dock-wrapper {
   position: relative;
@@ -2269,6 +2307,12 @@ body::before {
 .revive-card-btn:active {
   transform: translateY(2px) scale(0.97);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #59351c;
+}
+.revive-card-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.55);
+  transform: none;
 }
 .revive-card-icon {
   font-size: 24px;

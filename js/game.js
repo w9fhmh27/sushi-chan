@@ -20,8 +20,12 @@ import {
 const DOCK_CAPACITY = 6;
 const BELT_SPEED_NORMAL = 50; // px/sec smooth kaiten-zushi glide
 const BELT_SPEED_HOVER = 16;  // gentle slow-down when pointer hovers over the belt
-const SERVE_INTERVAL_SEC = 60; // Every 60s chef serves a fresh batch of sushi onto the conveyor belt!
-const MAX_BELT_PLATES = 54;
+const SERVE_INTERVAL_SEC = 60; // Every 60s in Stage 2, adds +6 fresh sushi behind upper stack!
+const CARD_PLATE_TYPE = 'card_plate';
+
+function isCardPlate(type) {
+  return type === CARD_PLATE_TYPE;
+}
 
 // ================= CHINESE COPY (Dev Phase — Localize to JP Later) =================
 const TEXT = {
@@ -99,7 +103,8 @@ const state = {
   items: { undo: 1, shuffle: 1, wild: 1 },
   itemRecharged: { undo: false, shuffle: false, wild: false },
   reviveUsed: false,
-  pendingOmikujiItem: null,
+  activeCardPlateId: null,
+  stageMatches: 0,
   combo: 0,
   maxCombo: 0,
   lastMatchTime: 0,
@@ -146,12 +151,6 @@ const els = {
   conveyorItems: $('conveyor-items'),
   dock: $('dock'),
   dockWrapper: document.querySelector('.dock-wrapper'),
-  badgeUndo: $('badge-undo'),
-  badgeShuffle: $('badge-shuffle'),
-  badgeWild: $('badge-wild'),
-  btnUndo: $('btn-item-undo'),
-  btnShuffle: $('btn-item-shuffle'),
-  btnWild: $('btn-item-wild'),
   toast: $('toast'),
 };
 
@@ -426,16 +425,47 @@ function getBeltLoopLength() {
 }
 
 function createBeltPlateElement(tile) {
-  const typeInfo = getTileType(tile.type);
   const el = document.createElement('div');
-  el.className = `belt-plate${isWildType(tile.type) ? ' is-wild' : ''}`;
-  el.dataset.id = tile.id;
-  el.innerHTML = `<div class="tile-inner">${typeInfo.svg}</div>`;
+  if (isCardPlate(tile.type)) {
+    el.className = 'belt-plate is-card-plate';
+    el.dataset.id = tile.id;
+    el.innerHTML = `<div class="tile-inner"><div class="card-plate-art"><span class="card-plate-emoji">🃏</span><span class="card-plate-tag">选卡</span></div></div>`;
+  } else {
+    const typeInfo = getTileType(tile.type);
+    el.className = `belt-plate${isWildType(tile.type) ? ' is-wild' : ''}`;
+    el.dataset.id = tile.id;
+    el.innerHTML = `<div class="tile-inner">${typeInfo.svg}</div>`;
+  }
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     handleBeltTileClick(tile.id, el);
   });
   return el;
+}
+
+/**
+ * Spawns a gleaming golden In-Flow Card Plate onto the rolling conveyor belt (Stage 2).
+ * Loops gently until the player taps it to pick 1 of 3 power-up cards!
+ */
+function spawnBeltCardPlate() {
+  if (state.gameOver || state.stage !== 2) return;
+  const alreadyHasCard = state.tiles.some(t => t.status === 'belt' && isCardPlate(t.type));
+  if (alreadyHasCard) return;
+
+  const cardTile = {
+    id: `card_plate_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+    type: CARD_PLATE_TYPE,
+    gx: 0,
+    gy: 0,
+    layer: 0,
+    rot: 0,
+    deck: 'belt',
+    status: 'belt',
+  };
+  state.tiles.push(cardTile);
+  addTileToBeltDom(cardTile, true);
+  sound.playItem();
+  showToast('🃏 滚动带出现道具选卡盘！点击选卡');
 }
 
 function rebuildBeltDom() {
@@ -543,7 +573,7 @@ function serveFreshSushiWave() {
     .filter(t => t && !isWildType(t.type))
     .map(t => t.type);
   const activeTypes = state.tiles
-    .filter(t => (t.status === 'board' || t.status === 'belt') && !isWildType(t.type))
+    .filter(t => (t.status === 'board' || t.status === 'belt') && !isWildType(t.type) && !isCardPlate(t.type))
     .map(t => t.type);
 
   const preferredPool = dockTypes.length > 0 ? dockTypes : activeTypes;
@@ -685,6 +715,8 @@ function startRun(stageNum = 1, keepScore = false) {
   state.history = [];
   state.combo = 0;
   state.lastMatchTime = 0;
+  state.stageMatches = 0;
+  state.activeCardPlateId = null;
   state.gameOver = false;
   state.startTime = Date.now();
   state.serveTimerSec = SERVE_INTERVAL_SEC;
@@ -787,29 +819,8 @@ function updateGameHUD() {
   els.hudStageBadge.textContent = state.stage === 1 ? TEXT.stage1Badge : TEXT.stage2Badge;
 
   els.hudScore.textContent = state.runScore.toLocaleString();
-  const remaining = state.tiles.filter(t => t.status !== 'cleared').length;
+  const remaining = state.tiles.filter(t => t.status !== 'cleared' && !isCardPlate(t.type)).length;
   els.hudRemain.textContent = remaining;
-
-  const updateBadge = (key, btn, badge) => {
-    const count = state.items[key];
-    if (count > 0) {
-      badge.textContent = count;
-      badge.classList.remove('plus');
-      btn.classList.remove('depleted');
-    } else if (!state.itemRecharged[key]) {
-      badge.textContent = '+';
-      badge.classList.add('plus');
-      btn.classList.add('depleted');
-    } else {
-      badge.textContent = '0';
-      badge.classList.remove('plus');
-      btn.classList.add('depleted');
-    }
-  };
-
-  updateBadge('undo', els.btnUndo, els.badgeUndo);
-  updateBadge('shuffle', els.btnShuffle, els.badgeShuffle);
-  updateBadge('wild', els.btnWild, els.badgeWild);
 
   const activeDock = getActiveDockCount();
   const isDanger = activeDock >= DOCK_CAPACITY - 1 && !state.gameOver;
@@ -1125,6 +1136,21 @@ function handleBeltTileClick(tileId, domEl) {
   if (state.gameOver) return;
   const tile = getTileById(tileId);
   if (!tile || tile.status !== 'belt') return;
+
+  // Gleaming In-Flow Card Plate on belt -> open 3-Card Picker!
+  if (isCardPlate(tile.type)) {
+    sound.playTap();
+    state.activeCardPlateId = tile.id;
+    const canUndo = state.history.some(m => state.dock.includes(m.tileId) && !state.matchingIds.has(m.tileId));
+    const canWild = getActiveDockCount() < DOCK_CAPACITY;
+    const btnUndo = $('btn-flow-undo');
+    const btnWild = $('btn-flow-wild');
+    if (btnUndo) btnUndo.disabled = !canUndo;
+    if (btnWild) btnWild.disabled = !canWild;
+    openModal('modal-card-pick');
+    return;
+  }
+
   if (getActiveDockCount() >= DOCK_CAPACITY) return;
 
   sound.playTap();
@@ -1274,10 +1300,16 @@ function processDockMatches(justAddedType) {
     addRunScore(gainedPts);
 
     save.stats.totalMatches = (save.stats.totalMatches || 0) + 1;
+    state.stageMatches++;
     if (state.combo > (save.stats.bestCombo || 0)) {
       save.stats.bestCombo = state.combo;
     }
     writeSave();
+
+    // Stage 2 in-flow Card Plate milestone: spawns on match #3, then every 7 matches!
+    if (state.stage === 2 && (state.stageMatches === 3 || (state.stageMatches > 3 && (state.stageMatches - 3) % 7 === 0))) {
+      setTimeout(() => spawnBeltCardPlate(), 520);
+    }
 
     const midSlotIdx = Math.max(0, state.dock.indexOf(matchedTriple[1]));
     const accent = isWildMatch ? '#ffb703' : getTileType(matchedNormalType).accent;
@@ -1320,8 +1352,15 @@ function processDockMatches(justAddedType) {
 function checkVictoryOrFail() {
   if (state.gameOver) return;
 
-  const remainingNormal = state.tiles.filter(t => t.status !== 'cleared' && !isWildType(t.type)).length;
+  const remainingNormal = state.tiles.filter(t => t.status !== 'cleared' && !isWildType(t.type) && !isCardPlate(t.type)).length;
   if (remainingNormal === 0) {
+    // Clean up any leftover card plates on belt before victory
+    state.tiles
+      .filter(t => t.status !== 'cleared' && isCardPlate(t.type))
+      .forEach(c => {
+        c.status = 'cleared';
+        removeTileFromBeltDom(c.id);
+      });
     const leftoverWilds = state.tiles.filter(t => t.status !== 'cleared' && isWildType(t.type));
     if (leftoverWilds.length > 0) {
       leftoverWilds.forEach(w => {
@@ -1385,178 +1424,179 @@ function checkVictoryOrFail() {
   }
 }
 
-// ================= POWER-UP CARDS (撤回卡 / 洗牌卡 / 万能卡) =================
-function useItemWild() {
-  if (state.gameOver) return;
-  if (state.items.wild <= 0) {
-    openOmikujiFor('wild');
-    return;
+// ================= IN-FLOW POWER-UP CARDS (撤回卡 / 洗牌卡 / 万能卡) =================
+function consumeActiveCardPlate() {
+  if (!state.activeCardPlateId) return;
+  const cardTile = getTileById(state.activeCardPlateId);
+  if (cardTile) {
+    cardTile.status = 'cleared';
+    removeTileFromBeltDom(cardTile.id);
   }
-
-  if (getActiveDockCount() >= DOCK_CAPACITY) {
-    showToast(TEXT.toastNoWildSpace);
-    return;
-  }
-
-  state.items.wild--;
-  sound.playItem();
-
-  // Summon a gleaming Golden Crown Wild Sushi directly into the 6-slot tray!
-  const wildTile = {
-    id: `wild_card_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-    type: WILD_TYPE_ID,
-    gx: 0,
-    gy: 0,
-    layer: 0,
-    rot: 0,
-    deck: 'wild_card',
-    status: 'dock',
-  };
-  state.tiles.push(wildTile);
-  state.history.push({ tileId: wildTile.id, from: 'wild_card' });
-
-  const insertIdx = insertIntoDock(wildTile.id);
-  animateFlyToDock(els.btnWild, wildTile.id, WILD_TYPE_ID, 0, insertIdx);
-  renderDock(true);
-  updateGameHUD();
-  showToast(TEXT.toastWildUsed);
-
-  processDockMatches(WILD_TYPE_ID);
+  state.activeCardPlateId = null;
 }
 
-function useItemUndo() {
+function useFlowCard(cardKey) {
   if (state.gameOver) return;
-  if (state.items.undo <= 0) {
-    openOmikujiFor('undo');
-    return;
-  }
-
-  let moveIdx = -1;
-  for (let i = state.history.length - 1; i >= 0; i--) {
-    const m = state.history[i];
-    if (state.dock.includes(m.tileId) && !state.matchingIds.has(m.tileId)) {
-      moveIdx = i;
-      break;
+  if (cardKey === 'wild') {
+    if (getActiveDockCount() >= DOCK_CAPACITY) {
+      showToast(TEXT.toastNoWildSpace);
+      return;
     }
-  }
+    consumeActiveCardPlate();
+    closeModal('modal-card-pick');
+    sound.playItem();
 
-  if (moveIdx === -1) {
-    showToast(TEXT.toastNoUndo);
+    const wildTile = {
+      id: `wild_card_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      type: WILD_TYPE_ID,
+      gx: 0,
+      gy: 0,
+      layer: 0,
+      rot: 0,
+      deck: 'wild_card',
+      status: 'dock',
+    };
+    state.tiles.push(wildTile);
+    state.history.push({ tileId: wildTile.id, from: 'wild_card' });
+
+    const insertIdx = insertIntoDock(wildTile.id);
+    animateFlyToDock(els.conveyorTrack, wildTile.id, WILD_TYPE_ID, 0, insertIdx);
+    renderDock(true);
+    updateGameHUD();
+    showToast(TEXT.toastWildUsed);
+    processDockMatches(WILD_TYPE_ID);
     return;
   }
 
-  state.items.undo--;
-  const [move] = state.history.splice(moveIdx, 1);
-  const dockIdx = state.dock.indexOf(move.tileId);
-  if (dockIdx !== -1) state.dock.splice(dockIdx, 1);
-
-  const tile = getTileById(move.tileId);
-  if (tile) {
-    if (move.from === 'wild_card') {
-      // Return summoned wild card charge cleanly!
-      tile.status = 'cleared';
-      state.items.wild++;
-    } else if (move.from === 'belt') {
-      tile.status = 'belt';
-      addTileToBeltDom(tile);
-    } else {
-      tile.status = 'board';
-    }
-  }
-
-  sound.playItem();
-  syncBoardStates();
-  renderDock(true);
-  updateGameHUD();
-}
-
-function useItemShuffle() {
-  if (state.gameOver) return;
-  if (state.items.shuffle <= 0) {
-    openOmikujiFor('shuffle');
-    return;
-  }
-
-  const shuffleTargets = state.tiles.filter(t => t.status === 'board' || t.status === 'belt');
-  if (shuffleTargets.length < 2) {
-    showToast(TEXT.toastNoBoard);
-    return;
-  }
-
-  state.items.shuffle--;
-  const types = shuffleTargets.map(t => t.type);
-  for (let i = types.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [types[i], types[j]] = [types[j], types[i]];
-  }
-  shuffleTargets.forEach((tile, idx) => {
-    tile.type = types[idx];
-    if (tile.status === 'board') {
-      const el = state.boardDomMap.get(tile.id);
-      if (el) el.classList.toggle('is-wild', isWildType(tile.type));
-    } else if (tile.status === 'belt') {
-      const entry = state.beltDomMap.get(tile.id);
-      if (entry) {
-        const typeInfo = getTileType(tile.type);
-        entry.el.classList.toggle('is-wild', isWildType(tile.type));
-        const inner = entry.el.querySelector('.tile-inner');
-        if (inner) {
-          inner.style.background = typeInfo.bg;
-          inner.innerHTML = typeInfo.svg;
+  if (cardKey === 'undo') {
+    let undone = 0;
+    for (let step = 0; step < 2; step++) {
+      let moveIdx = -1;
+      for (let i = state.history.length - 1; i >= 0; i--) {
+        const m = state.history[i];
+        if (state.dock.includes(m.tileId) && !state.matchingIds.has(m.tileId)) {
+          moveIdx = i;
+          break;
         }
       }
+      if (moveIdx === -1) break;
+      const [move] = state.history.splice(moveIdx, 1);
+      const dockIdx = state.dock.indexOf(move.tileId);
+      if (dockIdx !== -1) state.dock.splice(dockIdx, 1);
+
+      const tile = getTileById(move.tileId);
+      if (tile) {
+        if (move.from === 'wild_card') {
+          tile.status = 'cleared';
+        } else if (move.from === 'belt') {
+          tile.status = 'belt';
+          addTileToBeltDom(tile, true);
+        } else {
+          tile.status = 'board';
+        }
+      }
+      undone++;
     }
-  });
+    if (undone === 0) {
+      showToast(TEXT.toastNoUndo);
+      return;
+    }
+    consumeActiveCardPlate();
+    closeModal('modal-card-pick');
+    sound.playItem();
+    syncBoardStates();
+    renderDock(true);
+    updateGameHUD();
+    showToast(`↩️ 已撤回最后 ${undone} 盘！`);
+    return;
+  }
 
-  sound.playItem();
+  if (cardKey === 'shuffle') {
+    const shuffleTargets = state.tiles.filter(
+      t => (t.status === 'board' || t.status === 'belt') && !isCardPlate(t.type)
+    );
+    if (shuffleTargets.length < 2) {
+      showToast(TEXT.toastNoBoard);
+      return;
+    }
+    consumeActiveCardPlate();
+    closeModal('modal-card-pick');
 
-  const boardRect = els.board.getBoundingClientRect();
-  const cx = boardRect.left + boardRect.width / 2;
-  const cy = boardRect.top + boardRect.height / 2;
+    const types = shuffleTargets.map(t => t.type);
+    for (let i = types.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [types[i], types[j]] = [types[j], types[i]];
+    }
+    shuffleTargets.forEach((tile, idx) => {
+      tile.type = types[idx];
+      if (tile.status === 'board') {
+        const el = state.boardDomMap.get(tile.id);
+        if (el) el.classList.toggle('is-wild', isWildType(tile.type));
+      } else if (tile.status === 'belt') {
+        const entry = state.beltDomMap.get(tile.id);
+        if (entry) {
+          const typeInfo = getTileType(tile.type);
+          entry.el.classList.toggle('is-wild', isWildType(tile.type));
+          const inner = entry.el.querySelector('.tile-inner');
+          if (inner) {
+            inner.style.background = typeInfo.bg;
+            inner.innerHTML = typeInfo.svg;
+          }
+        }
+      }
+    });
 
-  shuffleTargets.filter(t => t.status === 'board').forEach((tile) => {
-    const el = state.boardDomMap.get(tile.id);
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const dx = (cx - (rect.left + rect.width / 2)) * 0.62;
-    const dy = (cy - (rect.top + rect.height / 2)) * 0.62;
-    const typeInfo = getTileType(tile.type);
-    const elev = getTileElevationPx(tile);
+    sound.playItem();
 
-    if (typeof el.animate === 'function') {
-      const animIn = el.animate(
-        [
-          { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
-          { transform: `translate(${dx}px, ${dy + elev}px) rotate(16deg) scale(0.76)` },
-        ],
-        { duration: 190, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
-      );
-      animIn.onfinish = () => {
+    const boardRect = els.board.getBoundingClientRect();
+    const cx = boardRect.left + boardRect.width / 2;
+    const cy = boardRect.top + boardRect.height / 2;
+
+    shuffleTargets.filter(t => t.status === 'board').forEach((tile) => {
+      const el = state.boardDomMap.get(tile.id);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const dx = (cx - (rect.left + rect.width / 2)) * 0.62;
+      const dy = (cy - (rect.top + rect.height / 2)) * 0.62;
+      const typeInfo = getTileType(tile.type);
+      const elev = getTileElevationPx(tile);
+
+      if (typeof el.animate === 'function') {
+        const animIn = el.animate(
+          [
+            { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
+            { transform: `translate(${dx}px, ${dy + elev}px) rotate(16deg) scale(0.76)` },
+          ],
+          { duration: 190, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+        );
+        animIn.onfinish = () => {
+          const inner = el.querySelector('.tile-inner');
+          if (inner) {
+            inner.style.background = typeInfo.bg;
+            inner.innerHTML = typeInfo.svg;
+          }
+          el.animate(
+            [
+              { transform: `translate(${dx}px, ${dy + elev}px) rotate(-12deg) scale(0.76)` },
+              { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
+            ],
+            { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }
+          ).onfinish = () => {
+            el.getAnimations().forEach(a => a.cancel());
+          };
+        };
+      } else {
         const inner = el.querySelector('.tile-inner');
         if (inner) {
           inner.style.background = typeInfo.bg;
           inner.innerHTML = typeInfo.svg;
         }
-        el.animate(
-          [
-            { transform: `translate(${dx}px, ${dy + elev}px) rotate(-12deg) scale(0.76)` },
-            { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
-          ],
-          { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }
-        ).onfinish = () => {
-          el.getAnimations().forEach(a => a.cancel());
-        };
-      };
-    } else {
-      const inner = el.querySelector('.tile-inner');
-      if (inner) {
-        inner.style.background = typeInfo.bg;
-        inner.innerHTML = typeInfo.svg;
       }
-    }
-  });
+    });
 
-  updateGameHUD();
+    updateGameHUD();
+    showToast('🔀 已重洗全场牌面！');
+  }
 }
 
 function returnDockTilesToBelt(count) {
@@ -1574,7 +1614,9 @@ function returnDockTilesToBelt(count) {
 }
 
 function shuffleBoardAndBeltFree() {
-  const shuffleTargets = state.tiles.filter(t => t.status === 'board' || t.status === 'belt');
+  const shuffleTargets = state.tiles.filter(
+    t => (t.status === 'board' || t.status === 'belt') && !isCardPlate(t.type)
+  );
   if (shuffleTargets.length < 2) return;
   const types = shuffleTargets.map(t => t.type);
   for (let i = types.length - 1; i > 0; i--) {
@@ -1638,11 +1680,11 @@ function reviveWithCard(cardType) {
       spawnMatchParticles(firstSlot, typeInfo.accent, 2, 200, '✨ 万能消组复活！');
       showToast('✨ 万能消组卡生效，已复活！');
     } else {
-      // Fallback if all 6 plates in dock are distinct: free 2 slots + gift 1 Wild card!
+      // Fallback if all 6 plates in dock are distinct: free 2 slots + drop a gleaming Card Plate onto belt!
       returnDockTilesToBelt(2);
-      state.items.wild += 1;
+      spawnBeltCardPlate();
       sound.playItem();
-      showToast('✨ 腾出 2 格并获赠 1 张万能卡！');
+      showToast('✨ 腾出 2 格并在滚动带送上道具选卡！');
     }
   } else if (cardType === 'shuffle_rescue') {
     returnDockTilesToBelt(2);
@@ -1660,15 +1702,6 @@ function reviveWithCard(cardType) {
   checkVictoryOrFail();
 }
 
-function openOmikujiFor(itemKey) {
-  if (state.itemRecharged[itemKey]) {
-    showToast(TEXT.toastAlreadyRecharged);
-    return;
-  }
-  state.pendingOmikujiItem = itemKey;
-  openModal('modal-omikuji');
-}
-
 // ================= RESULT MODALS =================
 function showStage1ClearModal() {
   addRunScore(500);
@@ -1684,7 +1717,7 @@ function showStage1ClearModal() {
 }
 
 function showGameOverModal() {
-  const remaining = state.tiles.filter(t => t.status !== 'cleared').length;
+  const remaining = state.tiles.filter(t => t.status !== 'cleared' && !isCardPlate(t.type)).length;
   const { rank } = buildPersonalRanking(save.profile, save.stats);
   $('gameover-desc').textContent = `就差最后 ${remaining} 盘寿司！当前个人排名：第 ${rank} 名`;
 
@@ -1802,9 +1835,11 @@ function bindEvents() {
     switchView('home');
   });
 
-  els.btnUndo.addEventListener('click', useItemUndo);
-  els.btnShuffle.addEventListener('click', useItemShuffle);
-  els.btnWild.addEventListener('click', useItemWild);
+  document.querySelectorAll('[data-flow-card]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      useFlowCard(btn.getAttribute('data-flow-card'));
+    });
+  });
 
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1815,7 +1850,7 @@ function bindEvents() {
 
   document.querySelectorAll('.modal-overlay').forEach(overlay => {
     overlay.addEventListener('click', (e) => {
-      if (e.target === overlay && ['modal-ranking', 'modal-collection', 'modal-omikuji'].includes(overlay.id)) {
+      if (e.target === overlay && ['modal-ranking', 'modal-collection', 'modal-card-pick'].includes(overlay.id)) {
         closeModal(overlay.id);
       }
     });
@@ -1858,21 +1893,6 @@ function bindEvents() {
     closeModal('modal-victory');
     updateHomeUI();
     switchView('home');
-  });
-
-  $('btn-draw-omikuji').addEventListener('click', () => {
-    const key = state.pendingOmikujiItem;
-    if (key && !state.itemRecharged[key]) {
-      state.itemRecharged[key] = true;
-      state.items[key] += 1;
-      save.stats.omikujiUsed = (save.stats.omikujiUsed || 0) + 1;
-      writeSave();
-      sound.playWin();
-      showToast(TEXT.toastRecharged);
-      updateGameHUD();
-    }
-    state.pendingOmikujiItem = null;
-    closeModal('modal-omikuji');
   });
 }
 
