@@ -1346,6 +1346,39 @@ function checkVictoryOrFail() {
   }
 
   if (getActiveDockCount() >= DOCK_CAPACITY && state.matchingIds.size === 0) {
+    // Stage 1 is a guaranteed-win onboarding stage: auto-assist clears a pair cleanly so players ALWAYS reach Stage 2!
+    if (state.stage === 1) {
+      const groups = {};
+      for (const id of state.dock) {
+        const t = getTileById(id);
+        if (t && !isWildType(t.type)) {
+          if (!groups[t.type]) groups[t.type] = [];
+          groups[t.type].push(id);
+        }
+      }
+      const pairType = Object.keys(groups).find(k => groups[k].length >= 2);
+      if (pairType) {
+        const pairIds = groups[pairType].slice(0, 2);
+        const firstSlot = Math.max(0, state.dock.indexOf(pairIds[0]));
+        pairIds.forEach((id) => {
+          const idx = state.dock.indexOf(id);
+          if (idx !== -1) state.dock.splice(idx, 1);
+          const t = getTileById(id);
+          if (t) t.status = 'cleared';
+        });
+        pullHiddenPartnerForWild(pairType, firstSlot);
+        const typeInfo = getTileType(pairType);
+        addRunScore(150);
+        sound.playMatch(2);
+        spawnMatchParticles(firstSlot, typeInfo.accent, 2, 150, '✨ 大将神助攻！');
+        showToast('✨ 引导护航！帮你凑齐消掉一组！');
+        renderDock(true);
+        updateGameHUD();
+        checkVictoryOrFail();
+        return;
+      }
+    }
+
     state.gameOver = true;
     sound.playFail();
     showGameOverModal();

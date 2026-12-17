@@ -69,34 +69,31 @@ function addRow(slots, { cx, y, count, stepX = 2.08, layer }) {
 }
 
 /**
- * Generates Stage 1 (Guaranteed-Win Onboarding Warmup!):
- * 12 woven plates in Permanent Zone + 6 on Conveyor Belt = 18 plates total.
- * Uses ONLY 2 high-contrast gourmet types (9 Maguro + 9 Daigaku-imo = 6 triplets).
- * By the Pigeonhole Principle (max 2+2=4 unmatched < 6 slots), NO MATTER HOW the player
- * clicks across board, belt, or power-ups, they are 100% mathematically guaranteed to
- * clear Stage 1 and smoothly enter Stage 2!
+ * Generates Stage 1 (Snappy 15-Plate Guaranteed-Win Onboarding Stage!):
+ * - Small count: only 15 plates total (9 on upper 2-layer board + 6 on rolling conveyor belt)
+ * - Rich variety: 5 distinct high-contrast gourmet items (3 sushi + 2 desserts, 1 triplet each!)
+ * - Because 5 types < 6 dock slots, ANY full 6-slot dock is guaranteed by Pigeonhole Principle
+ *   to contain a pair — combined with Stage-1 auto-assist in game.js, players are 100% guaranteed
+ *   to clear Stage 1 and reach Stage 2 no matter how they click!
  */
 export function generateStage1() {
   const mainSlots = [];
   const cx = 4.4;
   const cy = 3.95;
 
-  addRow(mainSlots, { cx, y: cy - 1.95, count: 2, stepX: 2.15, layer: 0 });
-  addRow(mainSlots, { cx, y: cy,        count: 3, stepX: 2.15, layer: 0 });
-  addRow(mainSlots, { cx, y: cy + 1.95, count: 2, stepX: 2.15, layer: 0 });
+  // Layer 0: 5-plate clean base (3 top + 2 bottom, strictly non-overlapping!)
+  addRow(mainSlots, { cx, y: cy - 1.55, count: 3, stepX: 2.2, layer: 0 });
+  addRow(mainSlots, { cx, y: cy + 1.05, count: 2, stepX: 2.3, layer: 0 });
 
-  addRow(mainSlots, { cx, y: cy - 1.05, count: 2, stepX: 2.2, layer: 1 });
-  addRow(mainSlots, { cx, y: cy + 1.05, count: 2, stepX: 2.2, layer: 1 });
-  pushSlot(mainSlots, cx, cy - 3.05, 1);
+  // Layer 1: 4-plate woven 2x2 sitting cleanly over the seams (~0.95–1.15 unit peek-a-boo!)
+  addRow(mainSlots, { cx, y: cy - 0.6,  count: 2, stepX: 2.35, layer: 1 });
+  addRow(mainSlots, { cx, y: cy + 1.65, count: 2, stepX: 2.6,  layer: 1 });
 
   const beltCount = 6;
-  // Exactly 2 distinct high-contrast varieties (3 triplets each = 9 + 9 = 18 plates)
-  // -> Guaranteed 0% failure rate under ANY click order on a 6-slot dock!
-  const starterTypes = ['maguro', 'daigaku_imo'];
+  // 5 rich, high-contrast varieties × 3 = 15 plates total!
+  const starterTypes = ['maguro', 'salmon', 'tamago', 'daigaku_imo', 'ichigo_daifuku'];
   let pool = [];
-  for (let i = 0; i < 3; i++) {
-    for (const t of starterTypes) pool.push(t, t, t);
-  }
+  for (const t of starterTypes) pool.push(t, t, t);
   pool = shuffle(pool);
 
   const tiles = [];
