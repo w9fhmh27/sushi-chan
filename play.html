@@ -4181,6 +4181,10 @@ function isAnyModalOpen() {
 }
 
 function updateServeTimerUI(force = false) {
+  if (els.hudServePill) {
+    els.hudServePill.style.display = state.stage === 2 ? 'inline-flex' : 'none';
+  }
+  if (state.stage !== 2) return;
   const sec = Math.max(0, Math.ceil(state.serveTimerSec));
   if (!force && sec === state.lastRenderedServeSec) return;
   state.lastRenderedServeSec = sec;
@@ -4193,23 +4197,23 @@ function updateServeTimerUI(force = false) {
 }
 
 /**
- * Every 60 seconds, the chef serves a fresh batch of sushi/desserts onto the rolling belt!
- * Always adds exact complete triplets (+3 on Stage 1, +6 on Stage 2) so the board stays 100% solvable.
+ * Stage 2 ONLY: Every 60 seconds, adds +6 fresh sushi/dessert plates (2 complete triplets)
+ * to the BACK / UNDERNEATH the upper permanent stack (layer = minLayer - 1)!
+ * Never blocks or interrupts top playable plates, silently deepening the stack from behind.
  */
 function serveFreshSushiWave() {
-  if (state.gameOver) return;
-  const activeBeltCount = state.beltDomMap.size;
-  if (activeBeltCount >= MAX_BELT_PLATES) {
-    showToast('🍣 滚动带已满，快清几盘再上新！');
+  if (state.gameOver || state.stage !== 2) return;
+  const activeBoardTiles = state.tiles.filter(t => t.status === 'board');
+  if (activeBoardTiles.length >= 280) {
+    showToast('🍣 牌堆已堆满，快消几组吧！');
     return;
   }
 
   state.serveWaveCount++;
-  const tripletCount = state.stage === 1 ? 1 : 2;
-  const stage1Types = ['maguro', 'daigaku_imo', 'kappa_maki'];
-  const allTypeIds = state.stage === 1 ? stage1Types : TILE_TYPES.map(t => t.id);
+  const tripletCount = 2; // +6 plates (2 exact triplets -> 100% solvable!)
+  const allTypeIds = TILE_TYPES.map(t => t.id);
 
-  // Pick smartly: prioritize 1 type currently sitting in the dock or remaining on board (creates thrilling rescue plays!)
+  // Pick smartly: prioritize 1 type currently in dock or remaining on board + 1 fresh type
   const chosenTypes = [];
   const dockTypes = state.dock
     .map(id => getTileById(id))
@@ -4231,28 +4235,62 @@ function serveFreshSushiWave() {
 
   const batch = [];
   chosenTypes.forEach(type => batch.push(type, type, type));
-  // Lightly shuffle so the 2 triplets interleave nicely on the conveyor belt
   for (let i = batch.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [batch[i], batch[j]] = [batch[j], batch[i]];
   }
 
+  // Tuck the 6 new plates strictly BEHIND every existing board plate (minLayer - 1)
+  const mainTiles = state.tiles.filter(t => t.deck === 'main');
+  const minLayer = mainTiles.reduce((min, t) => Math.min(min, t.layer), 0);
+  const backLayer = minLayer - 1;
+
+  // 6-phase Peek-a-Boo woven 3x2 / 2x3 footprint so new back plates peek cleanly around the stack
+  const weaveOffsets = [
+    [ 0.00,  0.00],
+    [ 0.65, -0.52],
+    [-0.65, -0.48],
+    [ 0.58,  0.55],
+    [-0.62,  0.50],
+    [ 0.05, -0.68],
+  ];
+  const [wx, wy] = weaveOffsets[(state.serveWaveCount - 1) % weaveOffsets.length];
+  const cols = state.serveWaveCount % 2 === 1 ? 3 : 2;
+  const rows = state.serveWaveCount % 2 === 1 ? 2 : 3;
+  const stepX = 2.18;
+  const stepY = 2.12;
+  const cx = 4.4 + wx;
+  const cy = 4.05 + wy;
+  const startX = cx - ((cols - 1) * stepX) / 2;
+  const startY = cy - ((rows - 1) * stepY) / 2;
+
+  const positions = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const gx = Math.max(0.18, Math.min(BOARD_UNITS_W - 2.18, startX + c * stepX));
+      const gy = Math.max(0.65, Math.min(BOARD_UNITS_H - 2.15, startY + r * stepY));
+      positions.push([gx, gy]);
+    }
+  }
+
   const stamp = Date.now();
   batch.forEach((type, idx) => {
-    const tile = {
-      id: `serve_w${state.serveWaveCount}_${idx}_${stamp}`,
+    const [gx, gy] = positions[idx];
+    state.tiles.push({
+      id: `serve_back_w${state.serveWaveCount}_${idx}_${stamp}`,
       type,
-      gx: 0,
-      gy: 0,
-      layer: 0,
+      gx,
+      gy,
+      layer: backLayer,
       rot: 0,
-      deck: 'belt',
-      status: 'belt',
-    };
-    state.tiles.push(tile);
-    addTileToBeltDom(tile, true);
+      deck: 'main',
+      status: 'board',
+    });
   });
 
+  // Recompute strict paint order & occlusion so new back plates sit strictly behind existing stack
+  assignBoardRenderOrder();
+  syncBoardStates();
   sound.playItem();
   updateGameHUD();
   if (els.hudServePill) {
@@ -4260,7 +4298,7 @@ function serveFreshSushiWave() {
     void els.hudServePill.offsetWidth;
     els.hudServePill.classList.add('just-served');
   }
-  showToast(`🍣 新鲜出炉！+${batch.length} 盘上滚动带！`);
+  showToast(`🍣 牌堆后面新增 +${batch.length} 盘寿司！`);
 }
 
 function startBeltLoop() {
@@ -4274,7 +4312,7 @@ function startBeltLoop() {
     const isGameActive = els.viewGame.classList.contains('active') && !state.gameOver;
     const modalOpen = isAnyModalOpen();
 
-    if (isGameActive && !modalOpen) {
+    if (isGameActive && !modalOpen && state.stage === 2) {
       state.serveTimerSec -= dt;
       if (state.serveTimerSec <= 0) {
         state.serveTimerSec = SERVE_INTERVAL_SEC;
@@ -4467,7 +4505,7 @@ function renderAll(withDealAnim = false) {
 
 function getTileElevationPx(tile) {
   if (tile.deck !== 'main') return 0;
-  return -Math.min(30, tile.layer * 1.25);
+  return Math.max(-30, Math.min(8, -(tile.layer * 1.25)));
 }
 
 function createBoardTileElement(tile, dealDelayMs = -1) {
@@ -4534,6 +4572,9 @@ function syncBoardStates() {
       els.board.appendChild(el);
       continue;
     }
+
+    existingEl.style.zIndex = String(10 + (tile.renderOrder || tile.layer));
+    existingEl.style.setProperty('--elev', `${getTileElevationPx(tile).toFixed(1)}px`);
 
     const wasBlocked = existingEl.classList.contains('blocked');
     const depth = getTileOcclusionDepth(tile);
