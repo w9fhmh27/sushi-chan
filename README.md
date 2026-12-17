@@ -22,10 +22,13 @@
 .
 ├── index.html          # 游戏主页面结构（模块化开发入口）
 ├── styles.css          # 样式表（统一纯白圆形瓷盘、3D层高、动画与弹窗）
-├── play.html           # 打包后的单文件可玩版本（由 build.mjs 生成）
-├── build.mjs           # 将 index.html + styles.css + js/*.js 打包为 play.html
+├── play.html           # 打包后的单文件可玩版本（由 build.mjs 自动内联全部 PNG 图标与背景图）
+├── build.mjs           # 将 index.html + styles.css + assets/* + js/*.js 打包为单文件 play.html
+├── assets/
+│   ├── counter_bg.jpg  # 深胡桃木回转寿司吧台 + 青海波暖帘背景图
+│   └── icons/*.png     # 17张无表情纯美食 3D 精绘透明底素材（12寿司 + 4甜点 + 1金箔王冠万能牌）
 └── js/
-    ├── tiles.js        # 16款图案（12款寿司 + 4款回转寿司甜点含大学芋imo）+ 1款金箔万能王冠
+    ├── tiles.js        # 17款美食图标注册表（12款寿司 + 4款甜点：大学芋imo/抹茶圣代/草莓大福/焦糖布丁 + 万能牌）
     ├── levelGen.js     # 关卡生成：第1关热身 + 第2关6套24层随机半遮错缝阵型
     ├── game.js         # 核心逻辑：像素级圆形遮挡判定、回转滚动带、6格底槽、每60秒上新、道具卡、积分与勋章
     ├── medals.js       # 每日限定勋章簿（日历打卡：第1关银章 / 第2关金章）
