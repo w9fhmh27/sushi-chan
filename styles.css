@@ -1,0 +1,2044 @@
+:root {
+  --wood-dark: #3d281a;
+  --wood-mid: #6e4a2e;
+  --wood-light: #d9be98;
+  --cream: #fffdf9;
+  --vermilion: #d9383a;
+  --vermilion-dark: #b32629;
+  --gold: #d9a036;
+  --ink: #2b1d14;
+  --porcelain: radial-gradient(circle at 34% 28%, #ffffff 0%, #fdfbf7 66%, #efe8dc 100%);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'PingFang SC', sans-serif;
+  color: var(--ink);
+  /* Warm refined Hinoki sushi counter ambience */
+  background: radial-gradient(ellipse at 50% 0%, #f6ead6 0%, #e5cda9 58%, #d2b285 100%);
+}
+
+/* Subtle fine natural Hinoki woodgrain texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(128, 86, 44, 0.03) 0px,
+      rgba(128, 86, 44, 0.03) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.32) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating Sakura Petals */
+#sakura-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.sakura-petal {
+  position: absolute;
+  top: -24px;
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(135deg, #ffd6e0 0%, #ff9ebb 100%);
+  border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%;
+  opacity: 0.72;
+  animation: petalFall linear infinite;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.75; }
+  88% { opacity: 0.65; }
+  100% {
+    transform: translateY(105vh) translateX(90px) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+/* Main App Container (Generous 660px Craft Frame so Round Sushi Plates Render HUGE!) */
+.app-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 660px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #faf3e6 0%, #f0e0c4 52%, #e6cea7 100%);
+  box-shadow: 0 20px 60px rgba(62, 38, 16, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+
+@media (min-width: 690px) {
+  .app-shell {
+    height: min(98dvh, 1020px);
+    margin-top: min(1dvh, 10px);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 252, 245, 0.85);
+  }
+}
+
+.view {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.view.active {
+  display: flex;
+}
+
+/* Reusable Controls — Sleek Frosted Washi Pill Look (No chunky flash-game outlines!) */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(120, 84, 50, 0.18);
+  background: rgba(255, 253, 248, 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(78, 50, 22, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.icon-btn.small {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+.icon-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(78, 50, 22, 0.15);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+.icon-btn.muted {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.pill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid var(--wood-dark);
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--wood-dark);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.pill-btn.small {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+.pill-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood-dark);
+}
+
+/* ================= HOME VIEW ================= */
+.view-home {
+  padding: 16px 18px 24px;
+  gap: 16px;
+  overflow-y: auto;
+  justify-content: space-between;
+}
+
+.home-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.equipped-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  max-width: 240px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid var(--wood-dark);
+  background: linear-gradient(180deg, #fffdf5 0%, #ffefc2 100%);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--wood-dark);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.equipped-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood-dark);
+}
+.collection-btn {
+  position: relative;
+}
+.new-dot {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: var(--vermilion);
+  color: #fff;
+  border: 2px solid var(--wood-dark);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 6px;
+  display: none;
+  animation: pulseLive 1.2s infinite;
+}
+.new-dot.show {
+  display: inline-block;
+}
+.home-audio-group {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-card {
+  text-align: center;
+  padding: 4px 10px 6px;
+  position: relative;
+}
+
+/* Iconic Japanese Indigo Noren Curtain Banner */
+.noren-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.noren-strip span {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(180deg, #273e66 0%, #1c2e4d 100%);
+  color: #fdf8ee;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 3px 3px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 14px rgba(24, 38, 64, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-mascot {
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 10px;
+  background: var(--porcelain);
+  border-radius: 50%;
+  border: 1.5px solid #dfd6c8;
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 255, 255, 0.92),
+    inset 0 0 0 6.5px rgba(180, 165, 145, 0.25),
+    0 6px 0 #d9cfc0,
+    0 16px 32px rgba(72, 48, 24, 0.2);
+  padding: 13px;
+  animation: mascotBounce 2.6s ease-in-out infinite;
+}
+.hero-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.game-title {
+  margin: 4px 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-main {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #362216;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(92, 58, 28, 0.12);
+}
+
+.title-sub {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7c4f28;
+  margin-top: 2px;
+}
+
+.clear-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 253, 248, 0.82);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 4px 12px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b4c32;
+}
+.clear-rate-pill strong {
+  color: var(--vermilion);
+  font-weight: 900;
+}
+
+/* Prefecture Banner */
+.pref-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cream);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 0 var(--wood-dark);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.1s;
+}
+.pref-banner:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--wood-dark);
+}
+
+.pref-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pref-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff1d6;
+  border: 2px solid var(--wood-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.pref-banner-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #8a6a4a;
+}
+
+.pref-banner-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pref-banner-name strong {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.pref-shiba-tag {
+  font-size: 11px;
+  font-weight: 800;
+  background: #ffe8cc;
+  color: #9e470c;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.pref-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.pref-rank-chip {
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--gold);
+  color: var(--wood-dark);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wood-dark);
+}
+.change-hint {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7c5c3e;
+}
+
+/* Mini Top 3 Podium Card */
+.mini-ranking-card {
+  background: rgba(255, 253, 245, 0.92);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 9px 12px 10px;
+  box-shadow: 0 4px 0 rgba(92, 58, 33, 0.25);
+  cursor: pointer;
+}
+.mini-ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.mini-ranking-more {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--vermilion);
+}
+.mini-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.mini-podium-item {
+  background: #f8f2e4;
+  border: 1.5px solid #d6c3a5;
+  border-radius: 12px;
+  padding: 6px 4px;
+  text-align: center;
+  position: relative;
+}
+.mini-podium-item.rank-1 {
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe699 100%);
+  border-color: #d49b00;
+}
+.mini-podium-item.is-mine {
+  border: 2px solid var(--vermilion);
+}
+.mini-podium-medal {
+  font-size: 15px;
+  line-height: 1;
+}
+.mini-podium-pref {
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-podium-score {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b533b;
+}
+
+/* Difficulty Selector */
+.diff-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.diff-btn {
+  background: rgba(255, 253, 245, 0.78);
+  border: 2.5px solid #7f9e59;
+  border-radius: 14px;
+  padding: 8px 6px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.12s;
+}
+.diff-btn.active {
+  background: #fff9e6;
+  border-color: var(--vermilion);
+  box-shadow: 0 3px 0 var(--vermilion);
+  transform: translateY(-1px);
+}
+.diff-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.diff-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6e5a44;
+}
+
+/* Primary & Secondary CTAs — Refined Modern Japanese Craft Buttons */
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-bottom: 6px;
+}
+.btn-primary-cta {
+  width: 100%;
+  background: linear-gradient(180deg, #e8484a 0%, #cc2b2e 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 15px 18px;
+  box-shadow: 0 5px 0 #9c1d20, 0 12px 24px rgba(204, 43, 46, 0.28);
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-primary-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #9c1d20, 0 15px 28px rgba(204, 43, 46, 0.34);
+}
+.btn-primary-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #9c1d20, 0 6px 12px rgba(204, 43, 46, 0.25);
+}
+.btn-primary-cta .cta-main {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.btn-primary-cta .cta-sub {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.btn-revive-cta {
+  width: 100%;
+  background: linear-gradient(180deg, #f5bd42 0%, #dc9718 100%);
+  color: #3d2408;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: 0 4px 0 #a66f0c, 0 10px 20px rgba(220, 151, 24, 0.25);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+}
+.btn-revive-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.home-sub-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-secondary {
+  background: rgba(255, 253, 249, 0.9);
+  color: #3d281a;
+  border: 1px solid rgba(130, 96, 62, 0.2);
+  border-radius: 16px;
+  padding: 12px 10px;
+  box-shadow: 0 3px 0 rgba(168, 138, 102, 0.45), 0 8px 18px rgba(78, 50, 22, 0.08);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn-secondary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.btn-secondary.full {
+  width: 100%;
+}
+.btn-secondary:active {
+  transform: translateY(2px);
+}
+.yard-count-pill {
+  background: #f4ebe0;
+  color: #7c4f28;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ================= IN-GAME VIEW ================= */
+.view-game {
+  padding: 10px 10px 12px;
+  gap: 6px;
+}
+
+.game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.stage-badge {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--wood-dark);
+}
+.stage-shape {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8c5a2b;
+}
+
+.serve-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.serve-pill strong {
+  font-size: 13.5px;
+  color: #5d3f22;
+  min-width: 24px;
+  text-align: center;
+}
+.serve-pill.urgent {
+  background: rgba(255, 240, 232, 0.96);
+  border-color: rgba(217, 56, 58, 0.45);
+  animation: serveUrgentPulse 0.9s ease-in-out infinite;
+}
+.serve-pill.urgent strong {
+  color: var(--vermilion);
+}
+.serve-pill.just-served {
+  animation: servePopBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes serveUrgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes servePopBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); background: #fff4cc; }
+  100% { transform: scale(1); }
+}
+
+.belt-plate.newly-served .tile-inner {
+  animation: newlyServedPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes newlyServedPop {
+  0% {
+    transform: scale(0.3);
+    box-shadow: 0 0 0 8px rgba(255, 200, 72, 0.72), 0 8px 18px rgba(56, 36, 18, 0.24);
+  }
+  65% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 4px rgba(255, 200, 72, 0.35), 0 8px 18px rgba(56, 36, 18, 0.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.score-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.score-pill strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.remain-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.remain-pill strong {
+  font-size: 14px;
+  color: var(--vermilion);
+}
+
+/* Live Ticker */
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(54, 34, 22, 0.84);
+  backdrop-filter: blur(8px);
+  color: #fdf8ee;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(48, 28, 14, 0.14);
+  cursor: pointer;
+}
+.ticker-live {
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  animation: pulseLive 1.8s infinite;
+}
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.ticker-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticker-arrow {
+  flex-shrink: 0;
+}
+
+/* Board Playfield */
+.board-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.board {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 10.8 / 9.6;
+  margin: 0 auto;
+}
+
+/* Round Ceramic Sushi Plate Tile Styling (Unified Exact --plate-size Everywhere!) */
+.view-game {
+  --plate-size: 84px;
+}
+
+.tile {
+  position: absolute;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  padding: 0;
+  cursor: pointer;
+  --rot: 0deg;
+  --elev: 0px;
+  transform: translateY(var(--elev)) rotate(var(--rot));
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+/* Unified Pure White Porcelain Sushi Plate (白磁の寿司皿) */
+.tile-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    inset 0 -3px 6px rgba(176, 160, 140, 0.18),
+    0 4px 0 #d5cbbd,
+    0 8px 16px rgba(56, 36, 18, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5px;
+  position: relative;
+  overflow: hidden;
+  transition: filter 0.26s ease, box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Subtle glossy ceramic specular sheen */
+.tile-inner::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 26%;
+  right: 26%;
+  height: 14%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tile-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(46, 32, 20, 0.32);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  z-index: 2;
+}
+
+.tile-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 2px rgba(68, 44, 24, 0.14));
+}
+
+.tile:not(.blocked):hover {
+  transform: translateY(calc(var(--elev) - 5px)) rotate(var(--rot)) scale(1.06);
+  z-index: 500 !important;
+}
+.tile:not(.blocked):hover .tile-inner {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.98),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.3),
+    0 7px 0 #d5cbbd,
+    0 15px 24px rgba(56, 36, 18, 0.28);
+}
+.tile:not(.blocked):active {
+  transform: translateY(calc(var(--elev) + 1px)) rotate(var(--rot)) scale(0.94, 1.04);
+}
+
+/* Rich Peek-a-Boo Ambient Occlusion Shading on Stacked White Porcelain Plates */
+.tile.blocked {
+  cursor: not-allowed;
+}
+.tile.blocked .tile-inner {
+  filter: saturate(0.76) brightness(0.9);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 3px 0 #b3a796,
+    0 4px 8px rgba(42, 26, 14, 0.24);
+}
+/* Depth 1: Softly shaded — you can tantalizingly peek the edge & guess what's underneath! */
+.tile.blocked.depth-1 .tile-inner::after {
+  opacity: 1;
+  background: rgba(36, 24, 15, 0.36);
+}
+/* Depth 2: Deeper mystery shadow — only faint silhouette & color hint peeks out */
+.tile.blocked.depth-2 .tile-inner {
+  filter: saturate(0.56) brightness(0.8);
+}
+.tile.blocked.depth-2 .tile-inner::after {
+  opacity: 1;
+  background: rgba(28, 18, 11, 0.54);
+}
+/* Depth 3+: Deep stacked abyss — rich 3D depth like a tall sushi plate tower */
+.tile.blocked.depth-3 .tile-inner {
+  filter: saturate(0.4) brightness(0.72);
+}
+.tile.blocked.depth-3 .tile-inner::after {
+  opacity: 1;
+  background: rgba(20, 13, 8, 0.68);
+}
+
+/* Gentle wake-up pop when a covered tile becomes playable! */
+.tile.just-unblocked .tile-inner {
+  animation: tileWakePop 0.34s cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+@keyframes tileWakePop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.09, 0.94); }
+  100% { transform: scale(1); }
+}
+
+/* Staggered spring entrance when dealing a stage */
+.tile.deal-in {
+  opacity: 0;
+  animation: tileDealIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tileDealIn {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--elev) - 28px)) scale(0.55) rotate(calc(var(--rot) - 10deg));
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(calc(var(--elev) + 3px)) scale(1.05, 0.95) rotate(var(--rot));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(var(--elev)) scale(1) rotate(var(--rot));
+  }
+}
+
+.tile.shake {
+  animation: tileShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes tileShake {
+  0%, 100% { transform: translateY(var(--elev)) rotate(var(--rot)) translateX(0); }
+  22% { transform: translateY(var(--elev)) rotate(calc(var(--rot) - 5deg)) translateX(-4px); }
+  50% { transform: translateY(var(--elev)) rotate(calc(var(--rot) + 5deg)) translateX(4px); }
+  78% { transform: translateY(var(--elev)) rotate(calc(var(--rot) - 3deg)) translateX(-2px); }
+}
+
+/* Special Golden Wild Sushi Subtle Champagne Halo (still clean white porcelain plate!) */
+.tile.is-wild:not(.blocked) .tile-inner,
+.belt-plate.is-wild .tile-inner {
+  border: 2px solid #e0a82e;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 252, 235, 0.96),
+    0 4px 0 #c9a66b,
+    0 0 16px rgba(242, 184, 48, 0.55);
+  animation: wildGlow 2.2s ease-in-out infinite;
+}
+@keyframes wildGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.06); }
+}
+
+/* ================= SLEEK KAITEN-ZUSHI CONVEYOR LANE ================= */
+.conveyor-wrapper {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.conveyor-track {
+  position: relative;
+  height: calc(var(--plate-size) + 20px);
+  border-radius: 18px;
+  border-top: 2px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 2px solid rgba(60, 42, 28, 0.45);
+  background: linear-gradient(180deg, #3c342e 0%, #2d2722 50%, #241f1b 100%);
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.45),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.35),
+    0 4px 12px rgba(62, 38, 18, 0.16);
+  overflow: hidden;
+}
+
+.conveyor-slats {
+  position: absolute;
+  inset: 7px 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 248, 236, 0.055) 0px,
+    rgba(255, 248, 236, 0.055) 14px,
+    rgba(0, 0, 0, 0.2) 14px,
+    rgba(0, 0, 0, 0.2) 18px
+  );
+  background-size: 32px 100%;
+  pointer-events: none;
+}
+
+.conveyor-track::before,
+.conveyor-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 20;
+  pointer-events: none;
+}
+.conveyor-track::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+}
+.conveyor-track::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+}
+
+.conveyor-items {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Unified Pure White Porcelain Plate Gliding on Conveyor Belt */
+.belt-plate {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  margin-top: calc(var(--plate-size) / -2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.belt-plate .tile-inner {
+  position: relative;
+  z-index: 1;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  border-radius: 50%;
+  padding: 4.5px;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    0 4px 0 #cfc5b6,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.belt-plate:hover .tile-inner {
+  transform: translateY(-4px) scale(1.06);
+}
+.belt-plate:active .tile-inner {
+  transform: scale(0.93);
+}
+
+/* ================= REFINED LACQUERWARE 6-SLOT SUSHI COUNTER TRAY ================= */
+.dock-wrapper {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #33241d 0%, #241914 100%);
+  border: 1.5px solid rgba(217, 160, 54, 0.48);
+  border-radius: 20px;
+  padding: 8px 10px;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(42, 24, 12, 0.22);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.dock-wrapper.danger {
+  border-color: #e8484a;
+  animation: dockDanger 0.65s ease-in-out infinite;
+}
+@keyframes dockDanger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 72, 74, 0.65), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(232, 72, 74, 0), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  padding: 0;
+}
+
+.dock-slot {
+  width: var(--plate-size);
+  height: var(--plate-size);
+  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(255, 244, 228, 0.06) 0%, rgba(0, 0, 0, 0.24) 100%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 200, 0.14);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-tile {
+  position: relative;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  padding: 0;
+  cursor: default;
+  transform: none;
+}
+.dock-tile .tile-inner {
+  border-radius: 50%;
+  padding: 4.5px;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    0 3.5px 0 #cfc5b6;
+}
+.dock-tile.in-flight {
+  opacity: 0;
+}
+.dock-tile.just-landed .tile-inner {
+  animation: dockSquishLand 0.26s cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+@keyframes dockSquishLand {
+  0% { transform: scale(1.18, 0.82); }
+  50% { transform: scale(0.93, 1.1); }
+  100% { transform: scale(1, 1); }
+}
+.dock-tile.matching {
+  animation: matchBurst 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes matchBurst {
+  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  40% { transform: scale(1.28) rotate(-5deg); filter: brightness(1.32); }
+  100% { transform: scale(0) rotate(12deg); opacity: 0; }
+}
+
+/* Match Ring Shockwave */
+.match-ring {
+  position: fixed;
+  z-index: 2040;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid #ffd166;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: ringExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ringExpand {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; border-width: 5px; }
+  100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; border-width: 1px; }
+}
+
+/* Bottom 3 Power-Ups — Sleek Washi Craft Buttons */
+.powerups-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 2px;
+}
+.powerup-btn {
+  position: relative;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(130, 96, 62, 0.2);
+  border-radius: 15px;
+  padding: 9px 6px;
+  box-shadow: 0 3px 0 rgba(168, 138, 102, 0.42), 0 6px 14px rgba(78, 50, 22, 0.08);
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.powerup-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.powerup-btn:active {
+  transform: translateY(2px);
+}
+.powerup-btn.powerup-wild {
+  background: linear-gradient(180deg, #fffdf2 0%, #ffefc2 100%);
+  border-color: rgba(217, 155, 0, 0.45);
+}
+.powerup-btn.powerup-wild:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe69e 100%);
+}
+.powerup-btn.depleted {
+  opacity: 0.78;
+  background: rgba(242, 234, 220, 0.85);
+}
+.powerup-icon {
+  font-size: 17px;
+}
+.powerup-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #3d281a;
+}
+.powerup-badge {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--vermilion);
+  color: #fff;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 2px 6px rgba(180, 36, 36, 0.32);
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.powerup-badge.plus {
+  background: #2f857b;
+}
+
+/* FX Layer */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: visible;
+}
+
+.flying-tile {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  transition: none !important;
+  transform-origin: center center;
+}
+.flying-tile .tile-inner {
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.95),
+    0 6px 0 #c9b392,
+    0 18px 26px rgba(68, 48, 28, 0.34);
+}
+
+.combo-float {
+  position: fixed;
+  z-index: 2100;
+  pointer-events: none;
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffea70;
+  text-shadow:
+    -2px -2px 0 #8a1c28,
+    2px -2px 0 #8a1c28,
+    -2px 2px 0 #8a1c28,
+    2px 2px 0 #8a1c28,
+    0 4px 0 #5c1018;
+  animation: floatUp 0.85s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+  20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; }
+}
+
+.spark-particle {
+  position: fixed;
+  z-index: 2050;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkFly 0.55s ease-out forwards;
+}
+@keyframes sparkFly {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* Toast */
+.toast {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(44, 30, 22, 0.92);
+  color: #fffdf5;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 3000;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================= MODALS ================= */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 22, 16, 0.62);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2500;
+}
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fffdf9;
+  border: 1px solid rgba(130, 96, 62, 0.22);
+  border-radius: 26px;
+  box-shadow: 0 24px 54px rgba(32, 18, 8, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popModal 0.22s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.modal-card.modal-tall {
+  max-height: 86dvh;
+}
+.modal-card.modal-center {
+  text-align: center;
+  align-items: center;
+}
+@keyframes popModal {
+  from { transform: scale(0.88); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+}
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 96, 62, 0.22);
+  background: #f5efe4;
+  color: #5c4328;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Profile Edit Modal */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #6b533b;
+}
+.profile-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2.5px solid var(--wood-dark);
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  outline: none;
+}
+.profile-input:focus {
+  border-color: var(--vermilion);
+}
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.avatar-option {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 2px solid #d9c9ae;
+  background: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-option.selected {
+  background: #fff3cc;
+  border-color: var(--vermilion);
+  box-shadow: 0 2px 0 var(--vermilion);
+  transform: scale(1.06);
+}
+.char-medal-svg {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.char-medal-svg svg {
+  width: 100%;
+  height: 100%;
+}
+.medal-card.locked .char-medal-svg {
+  filter: grayscale(1) opacity(0.35);
+}
+.region-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.region-tabs::-webkit-scrollbar { display: none; }
+.region-tab {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 2px solid #cbb695;
+  background: #f7efe0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--wood-dark);
+  cursor: pointer;
+}
+.region-tab.active {
+  background: var(--vermilion);
+  border-color: var(--wood-dark);
+  color: #fff;
+}
+
+.pref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pref-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 2px solid #d9c9ae;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.pref-option.selected {
+  background: #fff4d6;
+  border-color: var(--vermilion);
+  box-shadow: 0 2px 0 var(--vermilion);
+}
+.pref-opt-icon {
+  font-size: 22px;
+}
+.pref-opt-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.pref-opt-shiba {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #826243;
+}
+
+/* 47-Prefecture Ranking Modal */
+.rank-my-summary {
+  background: linear-gradient(135deg, #fff5d6 0%, #ffe6b8 100%);
+  border: 2px solid #d49635;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rank-gap-hint {
+  font-size: 11.5px;
+  color: var(--vermilion);
+}
+
+.rank-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.podium-col {
+  background: #f8f0df;
+  border: 2px solid #d8c4a0;
+  border-radius: 14px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.podium-col.first {
+  background: linear-gradient(180deg, #fff4be 0%, #ffd966 100%);
+  border-color: #c98a00;
+  padding: 12px 4px;
+}
+.podium-col.is-mine {
+  border-color: var(--vermilion);
+}
+.podium-crown { font-size: 18px; }
+.podium-name { font-size: 13px; font-weight: 900; margin-top: 2px; }
+.podium-count { font-size: 11px; font-weight: 800; color: #5c3a21; }
+
+.rank-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #e6dac4;
+}
+.rank-row.is-mine {
+  background: #fff3d6;
+  border: 2px solid var(--vermilion);
+}
+.rank-num {
+  width: 28px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #7c5c3e;
+}
+.rank-num.top3 {
+  font-size: 16px;
+}
+.rank-pref-icon {
+  font-size: 19px;
+}
+.rank-info {
+  flex: 1;
+  min-width: 0;
+}
+.rank-pref-name {
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rank-bar-bg {
+  height: 5px;
+  background: #efe5d1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.rank-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f4a261 0%, #e63946 100%);
+  border-radius: 999px;
+}
+.rank-score {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--wood-dark);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Medal Unlock Celebration Banner */
+.medal-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-130%);
+  width: calc(100% - 28px);
+  max-width: 390px;
+  background: linear-gradient(135deg, #3c2415 0%, #5c3a21 100%);
+  color: #fffdf5;
+  border: 2.5px solid #ffd166;
+  border-radius: 16px;
+  padding: 9px 12px;
+  box-shadow: 0 10px 26px rgba(24, 14, 6, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3500;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.28s ease;
+  opacity: 0;
+}
+.medal-banner.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.medal-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff2c2;
+  border: 2px solid #ffb703;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.medal-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+.medal-banner-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffd166;
+}
+.medal-banner-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.medal-banner-rarity {
+  font-size: 11px;
+  font-weight: 900;
+  background: #ffb703;
+  color: #3c2415;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Daily Medal Stamp Collection Modal */
+.today-medal-hero {
+  background: linear-gradient(135deg, #fff7dd 0%, #ffe8b3 100%);
+  border: 2.5px solid #d49635;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.today-medal-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.today-medal-date {
+  font-size: 11px;
+  font-weight: 900;
+  color: #b5651d;
+}
+.today-medal-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.today-medal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6b4a2b;
+}
+.today-status-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.today-status-badge.none { background: #e8dcc4; color: #7a6248; }
+.today-status-badge.silver { background: #dce8f2; color: #2f4d66; border: 1px solid #7b96ad; }
+.today-status-badge.gold { background: #ffd166; color: #663d00; border: 1px solid #c98a00; }
+
+.today-medal-stats {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8c5a2b;
+  margin-top: 2px;
+}
+
+.daily-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  padding: 4px 2px 6px;
+}
+
+.daily-cell {
+  border-radius: 13px;
+  border: 2px solid #e5d8c0;
+  background: #faf4e8;
+  padding: 6px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.daily-cell.is-today {
+  border-color: var(--vermilion);
+  background: #fff6e6;
+  box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.2);
+}
+.daily-cell.is-future {
+  opacity: 0.45;
+}
+.daily-cell.has-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf2f8 100%);
+  border-color: #8aa2b8;
+}
+.daily-cell.has-gold {
+  background: linear-gradient(180deg, #fffdf0 0%, #ffebb0 100%);
+  border-color: #d99b00;
+}
+.daily-today-dot {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.daily-cell-day {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #6b4e33;
+}
+
+/* Circular Daily Medal Coin */
+.daily-medal-coin {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #cbbda6;
+  background: #f0e8d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.today-medal-hero .daily-medal-coin {
+  width: 68px;
+  height: 68px;
+  padding: 7px;
+}
+.daily-medal-coin.tier-locked .daily-medal-art {
+  filter: grayscale(1) opacity(0.32);
+}
+.daily-medal-coin.tier-silver {
+  border-color: #7b96ad;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dce8f2 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85), 0 3px 0 #5b748a;
+}
+.daily-medal-coin.tier-gold {
+  border-color: #d49400;
+  background: radial-gradient(circle at 30% 30%, #fffef5 0%, #ffdf73 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9), 0 3px 0 #a66f00, 0 0 10px rgba(255, 183, 3, 0.45);
+}
+.daily-medal-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.daily-medal-art svg {
+  width: 100%;
+  height: 100%;
+}
+.daily-medal-crown {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 1;
+}
+.today-medal-hero .daily-medal-crown {
+  font-size: 16px;
+  top: -11px;
+}
+
+.medal-card {
+  position: relative;
+  border-radius: 14px;
+  border: 2px solid #d9ccb2;
+  background: #f6f0e4;
+  padding: 9px 7px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: default;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.medal-card.unlocked {
+  background: linear-gradient(180deg, #fffef8 0%, #fff3d1 100%);
+  border-color: #d6982c;
+  cursor: pointer;
+}
+.medal-card.unlocked.rarity-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf1f8 100%);
+  border-color: #7b8fa1;
+}
+.medal-card.unlocked.rarity-rainbow {
+  background: linear-gradient(180deg, #fff9fc 0%, #ffe0ec 100%);
+  border-color: #e63946;
+}
+.medal-card.unlocked:active {
+  transform: scale(0.96);
+}
+.medal-card.equipped {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.25), 0 3px 0 var(--vermilion);
+}
+.medal-card.locked {
+  opacity: 0.72;
+}
+.medal-svg {
+  width: 50px;
+  height: 54px;
+  display: block;
+}
+.medal-rarity-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #e5d8bf;
+  color: #5c4328;
+}
+.medal-card.unlocked .medal-rarity-tag.bronze { background: #e8b58a; color: #5c2c0c; }
+.medal-card.unlocked .medal-rarity-tag.silver { background: #cfdce8; color: #2b3d4f; }
+.medal-card.unlocked .medal-rarity-tag.gold { background: #ffd166; color: #633d00; }
+.medal-card.unlocked .medal-rarity-tag.rainbow { background: linear-gradient(90deg, #ff4d6d, #ffb703); color: #fff; }
+
+.medal-equipped-pill {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  background: var(--vermilion);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.medal-new-pill {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  background: #2a9d8f;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.medal-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.medal-desc {
+  font-size: 10px;
+  font-weight: 700;
+  color: #775d43;
+  line-height: 1.3;
+}
+.medal-mini-prog {
+  width: 100%;
+  margin-top: 2px;
+}
+.medal-mini-bar {
+  height: 5px;
+  background: rgba(92, 58, 33, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.medal-mini-fill {
+  height: 100%;
+  background: #d99326;
+  border-radius: 999px;
+}
+.medal-mini-text {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #826243;
+  margin-top: 2px;
+}
+.pref-medal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid #cbb695;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+.medal-card.unlocked .pref-medal-icon {
+  border-color: #d49400;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fff1c2 100%);
+  box-shadow: 0 2px 6px rgba(212, 148, 0, 0.25);
+}
+.medal-clears-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--vermilion);
+}
+
+/* Result Modals */
+.result-emoji {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.result-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--wood-dark);
+}
+.result-title.win { color: #c9202e; }
+.result-title.fail { color: #5c3a21; }
+.result-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b533b;
+  line-height: 1.5;
+}
+.stage2-preview-box, .unlocked-shiba-box {
+  width: 100%;
+  background: #fff4d6;
+  border: 2px solid #e0a63a;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 900;
+}
+.preview-label {
+  font-size: 11px;
+  color: #8a6427;
+}
+.result-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: #f5ecdc;
+  border-radius: 12px;
+  padding: 8px;
+  border: 1.5px solid #dfd0b4;
+}
+.stat-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7c5c3e;
+}
+.stat-val {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.modal-btn-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

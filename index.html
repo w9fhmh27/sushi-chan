@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>寿司酱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient falling sakura petals -->
+  <div id="sakura-bg" aria-hidden="true"></div>
+
+  <!-- Main Mobile-First Game Shell -->
+  <div id="app" class="app-shell">
+
+    <!-- ================= HOME / TITLE VIEW ================= -->
+    <section id="view-home" class="view view-home active">
+      <div class="home-topbar">
+        <button id="btn-sound-home" class="icon-btn" title="声音开关">🔊</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="noren-strip" aria-hidden="true"><span>寿</span><span>司</span><span>酱</span></div>
+        <div class="hero-mascot" id="hero-mascot"></div>
+        <h1 class="game-title">
+          <span class="title-main">寿司酱</span>
+        </h1>
+        <div class="clear-rate-pill">
+          <span id="home-best-score">最高分 0 分</span>
+          <span>·</span>
+          <strong id="home-player-rank">第17名</strong>
+        </div>
+      </div>
+
+      <!-- Main Play CTA -->
+      <div class="home-actions">
+        <button id="btn-start-game" class="btn-primary-cta">
+          <span class="cta-main">开始游戏</span>
+        </button>
+        <div class="home-sub-actions">
+          <button id="btn-open-ranking" class="btn-secondary">
+            <span>🏆</span> <span>排行榜</span>
+          </button>
+          <button id="btn-open-collection" class="btn-secondary collection-btn">
+            <span>🏅</span> <span>每日勋章</span>
+            <span class="yard-count-pill" id="home-collection-count">0/31</span>
+            <span class="new-dot" id="home-collection-new">NEW</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IN-GAME VIEW ================= -->
+    <section id="view-game" class="view view-game">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btn-back-home" class="icon-btn" title="返回首页">🏠</button>
+          <div class="stage-info">
+            <div class="stage-badge" id="hud-stage-badge">第1关</div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="serve-pill" id="hud-serve-pill" title="每60秒上新">
+            <span>⏱</span>
+            <strong id="hud-serve-timer">60s</strong>
+          </div>
+          <div class="score-pill">
+            <span>得分</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="remain-pill">
+            <span>剩余</span>
+            <strong id="hud-remain">18</strong>
+          </div>
+          <button id="btn-sound-game" class="icon-btn small" title="声音开关">🔊</button>
+        </div>
+      </header>
+
+      <!-- Personal Rival Chase Strip -->
+      <div class="ticker-bar" id="btn-ticker-rank">
+        <span class="ticker-live">排名</span>
+        <span class="ticker-text" id="ticker-text">🔥 刷新最高分，一路冲榜吧！</span>
+        <span class="ticker-arrow">🏆</span>
+      </div>
+
+      <!-- UPPER PERMANENT ZONE: Stationary Staggered Multi-Layer Sushi Stack -->
+      <main class="board-stage">
+        <div id="board" class="board"></div>
+        <div id="fx-layer" class="fx-layer"></div>
+      </main>
+
+      <!-- LOWER ROLLING CONVEYOR BELT (Clean visual only — no redundant labels!) -->
+      <div class="conveyor-wrapper" id="conveyor-wrapper">
+        <div class="conveyor-track" id="conveyor-track">
+          <div class="conveyor-slats" id="conveyor-slats"></div>
+          <div class="conveyor-items" id="conveyor-items"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM 6-SLOT SUSHI TRAY (Full-width, NO staging area!) -->
+      <div class="dock-wrapper">
+        <div id="dock" class="dock">
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+        </div>
+      </div>
+
+      <!-- 3 Power-Up Cards: 撤回卡 / 洗牌卡 / 万能卡 -->
+      <footer class="powerups-bar">
+        <button id="btn-item-undo" class="powerup-btn">
+          <span class="powerup-icon">↩️</span>
+          <span class="powerup-label">撤回卡</span>
+          <span class="powerup-badge" id="badge-undo">1</span>
+        </button>
+        <button id="btn-item-shuffle" class="powerup-btn">
+          <span class="powerup-icon">🔀</span>
+          <span class="powerup-label">洗牌卡</span>
+          <span class="powerup-badge" id="badge-shuffle">1</span>
+        </button>
+        <button id="btn-item-wild" class="powerup-btn powerup-wild">
+          <span class="powerup-icon">✨</span>
+          <span class="powerup-label">万能卡</span>
+          <span class="powerup-badge" id="badge-wild">1</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Medal Unlock Celebration Banner -->
+    <div id="medal-banner" class="medal-banner" role="status" aria-live="polite">
+      <div class="medal-banner-icon" id="medal-banner-icon">🏅</div>
+      <div class="medal-banner-body">
+        <div class="medal-banner-kicker">✨ 解锁新勋章！</div>
+        <div class="medal-banner-title" id="medal-banner-title">见习寿司徒</div>
+      </div>
+      <span class="medal-banner-rarity" id="medal-banner-rarity">铜</span>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Personal Leaderboard Modal -->
+    <div id="modal-ranking" class="modal-overlay">
+      <div class="modal-card modal-tall">
+        <div class="modal-header">
+          <h2>🏆 个人最高分排行榜</h2>
+          <button class="modal-close" data-close="modal-ranking">✕</button>
+        </div>
+        <div class="rank-my-summary" id="rank-my-summary"></div>
+        <div class="rank-podium" id="rank-podium"></div>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+    </div>
+
+    <!-- Daily Medal Stamp Collection Modal (当日勋章簿) -->
+    <div id="modal-collection" class="modal-overlay">
+      <div class="modal-card modal-tall">
+        <div class="modal-header">
+          <h2 id="collection-modal-title">🏅 每日勋章簿</h2>
+          <button class="modal-close" data-close="modal-collection">✕</button>
+        </div>
+        <div class="today-medal-hero" id="today-medal-hero"></div>
+        <div class="daily-calendar-grid" id="daily-calendar-grid"></div>
+      </div>
+    </div>
+
+    <!-- Stage 1 -> Stage 2 Intermission Modal -->
+    <div id="modal-stage1-clear" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">🎉🍣🎊</div>
+        <h2 class="result-title">第1关轻松通关！</h2>
+        <p class="result-desc" id="stage1-clear-desc">热身完成！<br>接下来进入真正的「第2关」，冲击更高分吧！</p>
+        <div class="stage2-preview-box">
+          <div class="preview-label">下一关</div>
+          <strong id="next-stage-name">暖帘板前席</strong>
+        </div>
+        <button id="btn-go-stage2" class="btn-primary-cta full">
+          <span class="cta-main">挑战第2关！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="modal-gameover" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">😵‍💫🍣💦</div>
+        <h2 class="result-title fail">寿司盘满啦！</h2>
+        <p class="result-desc" id="gameover-desc">就差一点点！再来一把！</p>
+        <div class="result-stats" id="gameover-stats"></div>
+        <div class="modal-btn-stack">
+          <button id="btn-revive" class="btn-revive-cta">
+            <span>🔥 退回3盘到滚动带复活！（每局限1次）</span>
+          </button>
+          <button id="btn-retry" class="btn-primary-cta full">
+            <span class="cta-main">🔄 再来一局</span>
+          </button>
+          <button id="btn-fail-home" class="btn-secondary full">返回首页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2 Victory Modal -->
+    <div id="modal-victory" class="modal-overlay">
+      <div class="modal-card modal-center victory-card">
+        <div class="result-emoji">👑🍣🌸</div>
+        <h2 class="result-title win">大将级通关！</h2>
+        <div class="unlocked-shiba-box" id="victory-score-box"></div>
+        <p class="result-desc" id="victory-rank-msg"></p>
+        <div class="result-stats" id="victory-stats"></div>
+        <div class="modal-btn-stack">
+          <button id="btn-play-again" class="btn-primary-cta full">
+            <span class="cta-main">🍣 继续冲刺更高分！</span>
+          </button>
+          <button id="btn-win-ranking" class="btn-secondary full">🏆 查看个人排行榜</button>
+          <button id="btn-win-home" class="btn-secondary full">返回首页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Omikuji Free Item Recharge Modal -->
+    <div id="modal-omikuji" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">⛩️🎋✨</div>
+        <h2 class="result-title">板前幸运签！</h2>
+        <p class="result-desc">抽一支幸运签，免费补充 1 次道具！（本局每个道具限补给 1 次）</p>
+        <button id="btn-draw-omikuji" class="btn-primary-cta full">
+          <span class="cta-main">🎋 抽签补充道具！</span>
+        </button>
+        <button class="btn-secondary full" data-close="modal-omikuji">先不用</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

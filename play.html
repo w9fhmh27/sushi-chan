@@ -1,0 +1,5441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>寿司酱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --wood-dark: #3d281a;
+  --wood-mid: #6e4a2e;
+  --wood-light: #d9be98;
+  --cream: #fffdf9;
+  --vermilion: #d9383a;
+  --vermilion-dark: #b32629;
+  --gold: #d9a036;
+  --ink: #2b1d14;
+  --porcelain: radial-gradient(circle at 34% 28%, #ffffff 0%, #fdfbf7 66%, #efe8dc 100%);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'PingFang SC', sans-serif;
+  color: var(--ink);
+  /* Warm refined Hinoki sushi counter ambience */
+  background: radial-gradient(ellipse at 50% 0%, #f6ead6 0%, #e5cda9 58%, #d2b285 100%);
+}
+
+/* Subtle fine natural Hinoki woodgrain texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(128, 86, 44, 0.03) 0px,
+      rgba(128, 86, 44, 0.03) 1px,
+      transparent 1px,
+      transparent 18px
+    ),
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.32) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating Sakura Petals */
+#sakura-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.sakura-petal {
+  position: absolute;
+  top: -24px;
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(135deg, #ffd6e0 0%, #ff9ebb 100%);
+  border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%;
+  opacity: 0.72;
+  animation: petalFall linear infinite;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 0.75; }
+  88% { opacity: 0.65; }
+  100% {
+    transform: translateY(105vh) translateX(90px) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+/* Main App Container (Generous 660px Craft Frame so Round Sushi Plates Render HUGE!) */
+.app-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 660px;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #faf3e6 0%, #f0e0c4 52%, #e6cea7 100%);
+  box-shadow: 0 20px 60px rgba(62, 38, 16, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.65);
+  overflow: hidden;
+}
+
+@media (min-width: 690px) {
+  .app-shell {
+    height: min(98dvh, 1020px);
+    margin-top: min(1dvh, 10px);
+    border-radius: 32px;
+    border: 1px solid rgba(255, 252, 245, 0.85);
+  }
+}
+
+.view {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.view.active {
+  display: flex;
+}
+
+/* Reusable Controls — Sleek Frosted Washi Pill Look (No chunky flash-game outlines!) */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(120, 84, 50, 0.18);
+  background: rgba(255, 253, 248, 0.86);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 10px rgba(78, 50, 22, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-size: 17px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+.icon-btn.small {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+.icon-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(78, 50, 22, 0.15);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+.icon-btn.muted {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.pill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid var(--wood-dark);
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--wood-dark);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.pill-btn.small {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+.pill-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood-dark);
+}
+
+/* ================= HOME VIEW ================= */
+.view-home {
+  padding: 16px 18px 24px;
+  gap: 16px;
+  overflow-y: auto;
+  justify-content: space-between;
+}
+
+.home-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.equipped-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  max-width: 240px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid var(--wood-dark);
+  background: linear-gradient(180deg, #fffdf5 0%, #ffefc2 100%);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--wood-dark);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.equipped-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--wood-dark);
+}
+.collection-btn {
+  position: relative;
+}
+.new-dot {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: var(--vermilion);
+  color: #fff;
+  border: 2px solid var(--wood-dark);
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 6px;
+  display: none;
+  animation: pulseLive 1.2s infinite;
+}
+.new-dot.show {
+  display: inline-block;
+}
+.home-audio-group {
+  display: flex;
+  gap: 8px;
+}
+
+.hero-card {
+  text-align: center;
+  padding: 4px 10px 6px;
+  position: relative;
+}
+
+/* Iconic Japanese Indigo Noren Curtain Banner */
+.noren-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.noren-strip span {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(180deg, #273e66 0%, #1c2e4d 100%);
+  color: #fdf8ee;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 3px 3px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 14px rgba(24, 38, 64, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-mascot {
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 10px;
+  background: var(--porcelain);
+  border-radius: 50%;
+  border: 1.5px solid #dfd6c8;
+  box-shadow:
+    inset 0 0 0 5px rgba(255, 255, 255, 0.92),
+    inset 0 0 0 6.5px rgba(180, 165, 145, 0.25),
+    0 6px 0 #d9cfc0,
+    0 16px 32px rgba(72, 48, 24, 0.2);
+  padding: 13px;
+  animation: mascotBounce 2.6s ease-in-out infinite;
+}
+.hero-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.game-title {
+  margin: 4px 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-main {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #362216;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(92, 58, 28, 0.12);
+}
+
+.title-sub {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7c4f28;
+  margin-top: 2px;
+}
+
+.clear-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 253, 248, 0.82);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 4px 12px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b4c32;
+}
+.clear-rate-pill strong {
+  color: var(--vermilion);
+  font-weight: 900;
+}
+
+/* Prefecture Banner */
+.pref-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cream);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 0 var(--wood-dark);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.1s;
+}
+.pref-banner:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--wood-dark);
+}
+
+.pref-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pref-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff1d6;
+  border: 2px solid var(--wood-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.pref-banner-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #8a6a4a;
+}
+
+.pref-banner-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pref-banner-name strong {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.pref-shiba-tag {
+  font-size: 11px;
+  font-weight: 800;
+  background: #ffe8cc;
+  color: #9e470c;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.pref-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.pref-rank-chip {
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--gold);
+  color: var(--wood-dark);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--wood-dark);
+}
+.change-hint {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7c5c3e;
+}
+
+/* Mini Top 3 Podium Card */
+.mini-ranking-card {
+  background: rgba(255, 253, 245, 0.92);
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 9px 12px 10px;
+  box-shadow: 0 4px 0 rgba(92, 58, 33, 0.25);
+  cursor: pointer;
+}
+.mini-ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.mini-ranking-more {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--vermilion);
+}
+.mini-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.mini-podium-item {
+  background: #f8f2e4;
+  border: 1.5px solid #d6c3a5;
+  border-radius: 12px;
+  padding: 6px 4px;
+  text-align: center;
+  position: relative;
+}
+.mini-podium-item.rank-1 {
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe699 100%);
+  border-color: #d49b00;
+}
+.mini-podium-item.is-mine {
+  border: 2px solid var(--vermilion);
+}
+.mini-podium-medal {
+  font-size: 15px;
+  line-height: 1;
+}
+.mini-podium-pref {
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-podium-score {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b533b;
+}
+
+/* Difficulty Selector */
+.diff-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.diff-btn {
+  background: rgba(255, 253, 245, 0.78);
+  border: 2.5px solid #7f9e59;
+  border-radius: 14px;
+  padding: 8px 6px;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.12s;
+}
+.diff-btn.active {
+  background: #fff9e6;
+  border-color: var(--vermilion);
+  box-shadow: 0 3px 0 var(--vermilion);
+  transform: translateY(-1px);
+}
+.diff-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.diff-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #6e5a44;
+}
+
+/* Primary & Secondary CTAs — Refined Modern Japanese Craft Buttons */
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-bottom: 6px;
+}
+.btn-primary-cta {
+  width: 100%;
+  background: linear-gradient(180deg, #e8484a 0%, #cc2b2e 100%);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 15px 18px;
+  box-shadow: 0 5px 0 #9c1d20, 0 12px 24px rgba(204, 43, 46, 0.28);
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-primary-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 #9c1d20, 0 15px 28px rgba(204, 43, 46, 0.34);
+}
+.btn-primary-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #9c1d20, 0 6px 12px rgba(204, 43, 46, 0.25);
+}
+.btn-primary-cta .cta-main {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.btn-primary-cta .cta-sub {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.btn-revive-cta {
+  width: 100%;
+  background: linear-gradient(180deg, #f5bd42 0%, #dc9718 100%);
+  color: #3d2408;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: 0 4px 0 #a66f0c, 0 10px 20px rgba(220, 151, 24, 0.25);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+}
+.btn-revive-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.home-sub-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-secondary {
+  background: rgba(255, 253, 249, 0.9);
+  color: #3d281a;
+  border: 1px solid rgba(130, 96, 62, 0.2);
+  border-radius: 16px;
+  padding: 12px 10px;
+  box-shadow: 0 3px 0 rgba(168, 138, 102, 0.45), 0 8px 18px rgba(78, 50, 22, 0.08);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn-secondary:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.btn-secondary.full {
+  width: 100%;
+}
+.btn-secondary:active {
+  transform: translateY(2px);
+}
+.yard-count-pill {
+  background: #f4ebe0;
+  color: #7c4f28;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* ================= IN-GAME VIEW ================= */
+.view-game {
+  padding: 10px 10px 12px;
+  gap: 6px;
+}
+
+.game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.stage-badge {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--wood-dark);
+}
+.stage-shape {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8c5a2b;
+}
+
+.serve-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.serve-pill strong {
+  font-size: 13.5px;
+  color: #5d3f22;
+  min-width: 24px;
+  text-align: center;
+}
+.serve-pill.urgent {
+  background: rgba(255, 240, 232, 0.96);
+  border-color: rgba(217, 56, 58, 0.45);
+  animation: serveUrgentPulse 0.9s ease-in-out infinite;
+}
+.serve-pill.urgent strong {
+  color: var(--vermilion);
+}
+.serve-pill.just-served {
+  animation: servePopBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes serveUrgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes servePopBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); background: #fff4cc; }
+  100% { transform: scale(1); }
+}
+
+.belt-plate.newly-served .tile-inner {
+  animation: newlyServedPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes newlyServedPop {
+  0% {
+    transform: scale(0.3);
+    box-shadow: 0 0 0 8px rgba(255, 200, 72, 0.72), 0 8px 18px rgba(56, 36, 18, 0.24);
+  }
+  65% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 4px rgba(255, 200, 72, 0.35), 0 8px 18px rgba(56, 36, 18, 0.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.score-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.score-pill strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.remain-pill {
+  background: rgba(255, 253, 248, 0.88);
+  border: 1px solid rgba(130, 96, 62, 0.18);
+  box-shadow: 0 2px 8px rgba(78, 50, 22, 0.08);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #826243;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.remain-pill strong {
+  font-size: 14px;
+  color: var(--vermilion);
+}
+
+/* Live Ticker */
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(54, 34, 22, 0.84);
+  backdrop-filter: blur(8px);
+  color: #fdf8ee;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(48, 28, 14, 0.14);
+  cursor: pointer;
+}
+.ticker-live {
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  animation: pulseLive 1.8s infinite;
+}
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.ticker-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticker-arrow {
+  flex-shrink: 0;
+}
+
+/* Board Playfield */
+.board-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.board {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 10.8 / 9.6;
+  margin: 0 auto;
+}
+
+/* Round Ceramic Sushi Plate Tile Styling (Unified Exact --plate-size Everywhere!) */
+.view-game {
+  --plate-size: 84px;
+}
+
+.tile {
+  position: absolute;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  padding: 0;
+  cursor: pointer;
+  --rot: 0deg;
+  --elev: 0px;
+  transform: translateY(var(--elev)) rotate(var(--rot));
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+/* Unified Pure White Porcelain Sushi Plate (白磁の寿司皿) */
+.tile-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    inset 0 -3px 6px rgba(176, 160, 140, 0.18),
+    0 4px 0 #d5cbbd,
+    0 8px 16px rgba(56, 36, 18, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5px;
+  position: relative;
+  overflow: hidden;
+  transition: filter 0.26s ease, box-shadow 0.24s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Subtle glossy ceramic specular sheen */
+.tile-inner::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 26%;
+  right: 26%;
+  height: 14%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tile-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(46, 32, 20, 0.32);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  z-index: 2;
+}
+
+.tile-inner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 2px rgba(68, 44, 24, 0.14));
+}
+
+.tile:not(.blocked):hover {
+  transform: translateY(calc(var(--elev) - 5px)) rotate(var(--rot)) scale(1.06);
+  z-index: 500 !important;
+}
+.tile:not(.blocked):hover .tile-inner {
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.98),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.3),
+    0 7px 0 #d5cbbd,
+    0 15px 24px rgba(56, 36, 18, 0.28);
+}
+.tile:not(.blocked):active {
+  transform: translateY(calc(var(--elev) + 1px)) rotate(var(--rot)) scale(0.94, 1.04);
+}
+
+/* Rich Peek-a-Boo Ambient Occlusion Shading on Stacked White Porcelain Plates */
+.tile.blocked {
+  cursor: not-allowed;
+}
+.tile.blocked .tile-inner {
+  filter: saturate(0.76) brightness(0.9);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 3px 0 #b3a796,
+    0 4px 8px rgba(42, 26, 14, 0.24);
+}
+/* Depth 1: Softly shaded — you can tantalizingly peek the edge & guess what's underneath! */
+.tile.blocked.depth-1 .tile-inner::after {
+  opacity: 1;
+  background: rgba(36, 24, 15, 0.36);
+}
+/* Depth 2: Deeper mystery shadow — only faint silhouette & color hint peeks out */
+.tile.blocked.depth-2 .tile-inner {
+  filter: saturate(0.56) brightness(0.8);
+}
+.tile.blocked.depth-2 .tile-inner::after {
+  opacity: 1;
+  background: rgba(28, 18, 11, 0.54);
+}
+/* Depth 3+: Deep stacked abyss — rich 3D depth like a tall sushi plate tower */
+.tile.blocked.depth-3 .tile-inner {
+  filter: saturate(0.4) brightness(0.72);
+}
+.tile.blocked.depth-3 .tile-inner::after {
+  opacity: 1;
+  background: rgba(20, 13, 8, 0.68);
+}
+
+/* Gentle wake-up pop when a covered tile becomes playable! */
+.tile.just-unblocked .tile-inner {
+  animation: tileWakePop 0.34s cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+@keyframes tileWakePop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.09, 0.94); }
+  100% { transform: scale(1); }
+}
+
+/* Staggered spring entrance when dealing a stage */
+.tile.deal-in {
+  opacity: 0;
+  animation: tileDealIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes tileDealIn {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(var(--elev) - 28px)) scale(0.55) rotate(calc(var(--rot) - 10deg));
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(calc(var(--elev) + 3px)) scale(1.05, 0.95) rotate(var(--rot));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(var(--elev)) scale(1) rotate(var(--rot));
+  }
+}
+
+.tile.shake {
+  animation: tileShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes tileShake {
+  0%, 100% { transform: translateY(var(--elev)) rotate(var(--rot)) translateX(0); }
+  22% { transform: translateY(var(--elev)) rotate(calc(var(--rot) - 5deg)) translateX(-4px); }
+  50% { transform: translateY(var(--elev)) rotate(calc(var(--rot) + 5deg)) translateX(4px); }
+  78% { transform: translateY(var(--elev)) rotate(calc(var(--rot) - 3deg)) translateX(-2px); }
+}
+
+/* Special Golden Wild Sushi Subtle Champagne Halo (still clean white porcelain plate!) */
+.tile.is-wild:not(.blocked) .tile-inner,
+.belt-plate.is-wild .tile-inner {
+  border: 2px solid #e0a82e;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 252, 235, 0.96),
+    0 4px 0 #c9a66b,
+    0 0 16px rgba(242, 184, 48, 0.55);
+  animation: wildGlow 2.2s ease-in-out infinite;
+}
+@keyframes wildGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.06); }
+}
+
+/* ================= SLEEK KAITEN-ZUSHI CONVEYOR LANE ================= */
+.conveyor-wrapper {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.conveyor-track {
+  position: relative;
+  height: calc(var(--plate-size) + 20px);
+  border-radius: 18px;
+  border-top: 2px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 2px solid rgba(60, 42, 28, 0.45);
+  background: linear-gradient(180deg, #3c342e 0%, #2d2722 50%, #241f1b 100%);
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.45),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.35),
+    0 4px 12px rgba(62, 38, 18, 0.16);
+  overflow: hidden;
+}
+
+.conveyor-slats {
+  position: absolute;
+  inset: 7px 0;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 248, 236, 0.055) 0px,
+    rgba(255, 248, 236, 0.055) 14px,
+    rgba(0, 0, 0, 0.2) 14px,
+    rgba(0, 0, 0, 0.2) 18px
+  );
+  background-size: 32px 100%;
+  pointer-events: none;
+}
+
+.conveyor-track::before,
+.conveyor-track::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 20;
+  pointer-events: none;
+}
+.conveyor-track::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+}
+.conveyor-track::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+}
+
+.conveyor-items {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Unified Pure White Porcelain Plate Gliding on Conveyor Belt */
+.belt-plate {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  margin-top: calc(var(--plate-size) / -2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.belt-plate .tile-inner {
+  position: relative;
+  z-index: 1;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  border-radius: 50%;
+  padding: 4.5px;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    0 4px 0 #cfc5b6,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.belt-plate:hover .tile-inner {
+  transform: translateY(-4px) scale(1.06);
+}
+.belt-plate:active .tile-inner {
+  transform: scale(0.93);
+}
+
+/* ================= REFINED LACQUERWARE 6-SLOT SUSHI COUNTER TRAY ================= */
+.dock-wrapper {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #33241d 0%, #241914 100%);
+  border: 1.5px solid rgba(217, 160, 54, 0.48);
+  border-radius: 20px;
+  padding: 8px 10px;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(42, 24, 12, 0.22);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.dock-wrapper.danger {
+  border-color: #e8484a;
+  animation: dockDanger 0.65s ease-in-out infinite;
+}
+@keyframes dockDanger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 72, 74, 0.65), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(232, 72, 74, 0), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  padding: 0;
+}
+
+.dock-slot {
+  width: var(--plate-size);
+  height: var(--plate-size);
+  flex-shrink: 0;
+  background: radial-gradient(circle, rgba(255, 244, 228, 0.06) 0%, rgba(0, 0, 0, 0.24) 100%);
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 200, 0.14);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-tile {
+  position: relative;
+  width: var(--plate-size);
+  height: var(--plate-size);
+  padding: 0;
+  cursor: default;
+  transform: none;
+}
+.dock-tile .tile-inner {
+  border-radius: 50%;
+  padding: 4.5px;
+  background: var(--porcelain) !important;
+  border: 1.5px solid #e0d8cc;
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
+    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
+    0 3.5px 0 #cfc5b6;
+}
+.dock-tile.in-flight {
+  opacity: 0;
+}
+.dock-tile.just-landed .tile-inner {
+  animation: dockSquishLand 0.26s cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+@keyframes dockSquishLand {
+  0% { transform: scale(1.18, 0.82); }
+  50% { transform: scale(0.93, 1.1); }
+  100% { transform: scale(1, 1); }
+}
+.dock-tile.matching {
+  animation: matchBurst 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes matchBurst {
+  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  40% { transform: scale(1.28) rotate(-5deg); filter: brightness(1.32); }
+  100% { transform: scale(0) rotate(12deg); opacity: 0; }
+}
+
+/* Match Ring Shockwave */
+.match-ring {
+  position: fixed;
+  z-index: 2040;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid #ffd166;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: ringExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ringExpand {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; border-width: 5px; }
+  100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; border-width: 1px; }
+}
+
+/* Bottom 3 Power-Ups — Sleek Washi Craft Buttons */
+.powerups-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 2px;
+}
+.powerup-btn {
+  position: relative;
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid rgba(130, 96, 62, 0.2);
+  border-radius: 15px;
+  padding: 9px 6px;
+  box-shadow: 0 3px 0 rgba(168, 138, 102, 0.42), 0 6px 14px rgba(78, 50, 22, 0.08);
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.powerup-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.powerup-btn:active {
+  transform: translateY(2px);
+}
+.powerup-btn.powerup-wild {
+  background: linear-gradient(180deg, #fffdf2 0%, #ffefc2 100%);
+  border-color: rgba(217, 155, 0, 0.45);
+}
+.powerup-btn.powerup-wild:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe69e 100%);
+}
+.powerup-btn.depleted {
+  opacity: 0.78;
+  background: rgba(242, 234, 220, 0.85);
+}
+.powerup-icon {
+  font-size: 17px;
+}
+.powerup-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #3d281a;
+}
+.powerup-badge {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--vermilion);
+  color: #fff;
+  border: 2px solid #fffdf9;
+  box-shadow: 0 2px 6px rgba(180, 36, 36, 0.32);
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.powerup-badge.plus {
+  background: #2f857b;
+}
+
+/* FX Layer */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: visible;
+}
+
+.flying-tile {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  transition: none !important;
+  transform-origin: center center;
+}
+.flying-tile .tile-inner {
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.95),
+    0 6px 0 #c9b392,
+    0 18px 26px rgba(68, 48, 28, 0.34);
+}
+
+.combo-float {
+  position: fixed;
+  z-index: 2100;
+  pointer-events: none;
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffea70;
+  text-shadow:
+    -2px -2px 0 #8a1c28,
+    2px -2px 0 #8a1c28,
+    -2px 2px 0 #8a1c28,
+    2px 2px 0 #8a1c28,
+    0 4px 0 #5c1018;
+  animation: floatUp 0.85s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes floatUp {
+  0% { transform: translate(-50%, 0) scale(0.7); opacity: 0; }
+  20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -62px) scale(0.95); opacity: 0; }
+}
+
+.spark-particle {
+  position: fixed;
+  z-index: 2050;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: sparkFly 0.55s ease-out forwards;
+}
+@keyframes sparkFly {
+  0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+}
+
+/* Toast */
+.toast {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: rgba(44, 30, 22, 0.92);
+  color: #fffdf5;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 3000;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ================= MODALS ================= */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 22, 16, 0.62);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2500;
+}
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #fffdf9;
+  border: 1px solid rgba(130, 96, 62, 0.22);
+  border-radius: 26px;
+  box-shadow: 0 24px 54px rgba(32, 18, 8, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: popModal 0.22s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.modal-card.modal-tall {
+  max-height: 86dvh;
+}
+.modal-card.modal-center {
+  text-align: center;
+  align-items: center;
+}
+@keyframes popModal {
+  from { transform: scale(0.88); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-header h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+}
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 96, 62, 0.22);
+  background: #f5efe4;
+  color: #5c4328;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* Profile Edit Modal */
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #6b533b;
+}
+.profile-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2.5px solid var(--wood-dark);
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+  outline: none;
+}
+.profile-input:focus {
+  border-color: var(--vermilion);
+}
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+}
+.avatar-option {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 2px solid #d9c9ae;
+  background: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-option.selected {
+  background: #fff3cc;
+  border-color: var(--vermilion);
+  box-shadow: 0 2px 0 var(--vermilion);
+  transform: scale(1.06);
+}
+.char-medal-svg {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.char-medal-svg svg {
+  width: 100%;
+  height: 100%;
+}
+.medal-card.locked .char-medal-svg {
+  filter: grayscale(1) opacity(0.35);
+}
+.region-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.region-tabs::-webkit-scrollbar { display: none; }
+.region-tab {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 2px solid #cbb695;
+  background: #f7efe0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--wood-dark);
+  cursor: pointer;
+}
+.region-tab.active {
+  background: var(--vermilion);
+  border-color: var(--wood-dark);
+  color: #fff;
+}
+
+.pref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.pref-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 2px solid #d9c9ae;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+.pref-option.selected {
+  background: #fff4d6;
+  border-color: var(--vermilion);
+  box-shadow: 0 2px 0 var(--vermilion);
+}
+.pref-opt-icon {
+  font-size: 22px;
+}
+.pref-opt-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.pref-opt-shiba {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #826243;
+}
+
+/* 47-Prefecture Ranking Modal */
+.rank-my-summary {
+  background: linear-gradient(135deg, #fff5d6 0%, #ffe6b8 100%);
+  border: 2px solid #d49635;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rank-gap-hint {
+  font-size: 11.5px;
+  color: var(--vermilion);
+}
+
+.rank-podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.podium-col {
+  background: #f8f0df;
+  border: 2px solid #d8c4a0;
+  border-radius: 14px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.podium-col.first {
+  background: linear-gradient(180deg, #fff4be 0%, #ffd966 100%);
+  border-color: #c98a00;
+  padding: 12px 4px;
+}
+.podium-col.is-mine {
+  border-color: var(--vermilion);
+}
+.podium-crown { font-size: 18px; }
+.podium-name { font-size: 13px; font-weight: 900; margin-top: 2px; }
+.podium-count { font-size: 11px; font-weight: 800; color: #5c3a21; }
+
+.rank-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #e6dac4;
+}
+.rank-row.is-mine {
+  background: #fff3d6;
+  border: 2px solid var(--vermilion);
+}
+.rank-num {
+  width: 28px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #7c5c3e;
+}
+.rank-num.top3 {
+  font-size: 16px;
+}
+.rank-pref-icon {
+  font-size: 19px;
+}
+.rank-info {
+  flex: 1;
+  min-width: 0;
+}
+.rank-pref-name {
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rank-bar-bg {
+  height: 5px;
+  background: #efe5d1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.rank-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f4a261 0%, #e63946 100%);
+  border-radius: 999px;
+}
+.rank-score {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--wood-dark);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Medal Unlock Celebration Banner */
+.medal-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-130%);
+  width: calc(100% - 28px);
+  max-width: 390px;
+  background: linear-gradient(135deg, #3c2415 0%, #5c3a21 100%);
+  color: #fffdf5;
+  border: 2.5px solid #ffd166;
+  border-radius: 16px;
+  padding: 9px 12px;
+  box-shadow: 0 10px 26px rgba(24, 14, 6, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3500;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.28s ease;
+  opacity: 0;
+}
+.medal-banner.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+.medal-banner-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff2c2;
+  border: 2px solid #ffb703;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.medal-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+.medal-banner-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffd166;
+}
+.medal-banner-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.medal-banner-rarity {
+  font-size: 11px;
+  font-weight: 900;
+  background: #ffb703;
+  color: #3c2415;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Daily Medal Stamp Collection Modal */
+.today-medal-hero {
+  background: linear-gradient(135deg, #fff7dd 0%, #ffe8b3 100%);
+  border: 2.5px solid #d49635;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.today-medal-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.today-medal-date {
+  font-size: 11px;
+  font-weight: 900;
+  color: #b5651d;
+}
+.today-medal-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.today-medal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6b4a2b;
+}
+.today-status-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.today-status-badge.none { background: #e8dcc4; color: #7a6248; }
+.today-status-badge.silver { background: #dce8f2; color: #2f4d66; border: 1px solid #7b96ad; }
+.today-status-badge.gold { background: #ffd166; color: #663d00; border: 1px solid #c98a00; }
+
+.today-medal-stats {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8c5a2b;
+  margin-top: 2px;
+}
+
+.daily-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  padding: 4px 2px 6px;
+}
+
+.daily-cell {
+  border-radius: 13px;
+  border: 2px solid #e5d8c0;
+  background: #faf4e8;
+  padding: 6px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.daily-cell.is-today {
+  border-color: var(--vermilion);
+  background: #fff6e6;
+  box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.2);
+}
+.daily-cell.is-future {
+  opacity: 0.45;
+}
+.daily-cell.has-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf2f8 100%);
+  border-color: #8aa2b8;
+}
+.daily-cell.has-gold {
+  background: linear-gradient(180deg, #fffdf0 0%, #ffebb0 100%);
+  border-color: #d99b00;
+}
+.daily-today-dot {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  background: var(--vermilion);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.daily-cell-day {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #6b4e33;
+}
+
+/* Circular Daily Medal Coin */
+.daily-medal-coin {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid #cbbda6;
+  background: #f0e8d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.today-medal-hero .daily-medal-coin {
+  width: 68px;
+  height: 68px;
+  padding: 7px;
+}
+.daily-medal-coin.tier-locked .daily-medal-art {
+  filter: grayscale(1) opacity(0.32);
+}
+.daily-medal-coin.tier-silver {
+  border-color: #7b96ad;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dce8f2 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85), 0 3px 0 #5b748a;
+}
+.daily-medal-coin.tier-gold {
+  border-color: #d49400;
+  background: radial-gradient(circle at 30% 30%, #fffef5 0%, #ffdf73 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9), 0 3px 0 #a66f00, 0 0 10px rgba(255, 183, 3, 0.45);
+}
+.daily-medal-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.daily-medal-art svg {
+  width: 100%;
+  height: 100%;
+}
+.daily-medal-crown {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 1;
+}
+.today-medal-hero .daily-medal-crown {
+  font-size: 16px;
+  top: -11px;
+}
+
+.medal-card {
+  position: relative;
+  border-radius: 14px;
+  border: 2px solid #d9ccb2;
+  background: #f6f0e4;
+  padding: 9px 7px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: default;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.medal-card.unlocked {
+  background: linear-gradient(180deg, #fffef8 0%, #fff3d1 100%);
+  border-color: #d6982c;
+  cursor: pointer;
+}
+.medal-card.unlocked.rarity-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf1f8 100%);
+  border-color: #7b8fa1;
+}
+.medal-card.unlocked.rarity-rainbow {
+  background: linear-gradient(180deg, #fff9fc 0%, #ffe0ec 100%);
+  border-color: #e63946;
+}
+.medal-card.unlocked:active {
+  transform: scale(0.96);
+}
+.medal-card.equipped {
+  border-color: var(--vermilion);
+  box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.25), 0 3px 0 var(--vermilion);
+}
+.medal-card.locked {
+  opacity: 0.72;
+}
+.medal-svg {
+  width: 50px;
+  height: 54px;
+  display: block;
+}
+.medal-rarity-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #e5d8bf;
+  color: #5c4328;
+}
+.medal-card.unlocked .medal-rarity-tag.bronze { background: #e8b58a; color: #5c2c0c; }
+.medal-card.unlocked .medal-rarity-tag.silver { background: #cfdce8; color: #2b3d4f; }
+.medal-card.unlocked .medal-rarity-tag.gold { background: #ffd166; color: #633d00; }
+.medal-card.unlocked .medal-rarity-tag.rainbow { background: linear-gradient(90deg, #ff4d6d, #ffb703); color: #fff; }
+
+.medal-equipped-pill {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  background: var(--vermilion);
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.medal-new-pill {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  background: #2a9d8f;
+  color: #fff;
+  padding: 1px 5px;
+  border-radius: 999px;
+}
+.medal-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.medal-desc {
+  font-size: 10px;
+  font-weight: 700;
+  color: #775d43;
+  line-height: 1.3;
+}
+.medal-mini-prog {
+  width: 100%;
+  margin-top: 2px;
+}
+.medal-mini-bar {
+  height: 5px;
+  background: rgba(92, 58, 33, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.medal-mini-fill {
+  height: 100%;
+  background: #d99326;
+  border-radius: 999px;
+}
+.medal-mini-text {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #826243;
+  margin-top: 2px;
+}
+.pref-medal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid #cbb695;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+.medal-card.unlocked .pref-medal-icon {
+  border-color: #d49400;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #fff1c2 100%);
+  box-shadow: 0 2px 6px rgba(212, 148, 0, 0.25);
+}
+.medal-clears-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--vermilion);
+}
+
+/* Result Modals */
+.result-emoji {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.result-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--wood-dark);
+}
+.result-title.win { color: #c9202e; }
+.result-title.fail { color: #5c3a21; }
+.result-desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #6b533b;
+  line-height: 1.5;
+}
+.stage2-preview-box, .unlocked-shiba-box {
+  width: 100%;
+  background: #fff4d6;
+  border: 2px solid #e0a63a;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 900;
+}
+.preview-label {
+  font-size: 11px;
+  color: #8a6427;
+}
+.result-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: #f5ecdc;
+  border-radius: 12px;
+  padding: 8px;
+  border: 1.5px solid #dfd0b4;
+}
+.stat-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #7c5c3e;
+}
+.stat-val {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.modal-btn-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+</style>
+</head>
+<body>
+  <!-- Ambient falling sakura petals -->
+  <div id="sakura-bg" aria-hidden="true"></div>
+
+  <!-- Main Mobile-First Game Shell -->
+  <div id="app" class="app-shell">
+
+    <!-- ================= HOME / TITLE VIEW ================= -->
+    <section id="view-home" class="view view-home active">
+      <div class="home-topbar">
+        <button id="btn-sound-home" class="icon-btn" title="声音开关">🔊</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="noren-strip" aria-hidden="true"><span>寿</span><span>司</span><span>酱</span></div>
+        <div class="hero-mascot" id="hero-mascot"></div>
+        <h1 class="game-title">
+          <span class="title-main">寿司酱</span>
+        </h1>
+        <div class="clear-rate-pill">
+          <span id="home-best-score">最高分 0 分</span>
+          <span>·</span>
+          <strong id="home-player-rank">第17名</strong>
+        </div>
+      </div>
+
+      <!-- Main Play CTA -->
+      <div class="home-actions">
+        <button id="btn-start-game" class="btn-primary-cta">
+          <span class="cta-main">开始游戏</span>
+        </button>
+        <div class="home-sub-actions">
+          <button id="btn-open-ranking" class="btn-secondary">
+            <span>🏆</span> <span>排行榜</span>
+          </button>
+          <button id="btn-open-collection" class="btn-secondary collection-btn">
+            <span>🏅</span> <span>每日勋章</span>
+            <span class="yard-count-pill" id="home-collection-count">0/31</span>
+            <span class="new-dot" id="home-collection-new">NEW</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= IN-GAME VIEW ================= -->
+    <section id="view-game" class="view view-game">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btn-back-home" class="icon-btn" title="返回首页">🏠</button>
+          <div class="stage-info">
+            <div class="stage-badge" id="hud-stage-badge">第1关</div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="serve-pill" id="hud-serve-pill" title="每60秒上新">
+            <span>⏱</span>
+            <strong id="hud-serve-timer">60s</strong>
+          </div>
+          <div class="score-pill">
+            <span>得分</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="remain-pill">
+            <span>剩余</span>
+            <strong id="hud-remain">18</strong>
+          </div>
+          <button id="btn-sound-game" class="icon-btn small" title="声音开关">🔊</button>
+        </div>
+      </header>
+
+      <!-- Personal Rival Chase Strip -->
+      <div class="ticker-bar" id="btn-ticker-rank">
+        <span class="ticker-live">排名</span>
+        <span class="ticker-text" id="ticker-text">🔥 刷新最高分，一路冲榜吧！</span>
+        <span class="ticker-arrow">🏆</span>
+      </div>
+
+      <!-- UPPER PERMANENT ZONE: Stationary Staggered Multi-Layer Sushi Stack -->
+      <main class="board-stage">
+        <div id="board" class="board"></div>
+        <div id="fx-layer" class="fx-layer"></div>
+      </main>
+
+      <!-- LOWER ROLLING CONVEYOR BELT (Clean visual only — no redundant labels!) -->
+      <div class="conveyor-wrapper" id="conveyor-wrapper">
+        <div class="conveyor-track" id="conveyor-track">
+          <div class="conveyor-slats" id="conveyor-slats"></div>
+          <div class="conveyor-items" id="conveyor-items"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM 6-SLOT SUSHI TRAY (Full-width, NO staging area!) -->
+      <div class="dock-wrapper">
+        <div id="dock" class="dock">
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+          <div class="dock-slot"></div>
+        </div>
+      </div>
+
+      <!-- 3 Power-Up Cards: 撤回卡 / 洗牌卡 / 万能卡 -->
+      <footer class="powerups-bar">
+        <button id="btn-item-undo" class="powerup-btn">
+          <span class="powerup-icon">↩️</span>
+          <span class="powerup-label">撤回卡</span>
+          <span class="powerup-badge" id="badge-undo">1</span>
+        </button>
+        <button id="btn-item-shuffle" class="powerup-btn">
+          <span class="powerup-icon">🔀</span>
+          <span class="powerup-label">洗牌卡</span>
+          <span class="powerup-badge" id="badge-shuffle">1</span>
+        </button>
+        <button id="btn-item-wild" class="powerup-btn powerup-wild">
+          <span class="powerup-icon">✨</span>
+          <span class="powerup-label">万能卡</span>
+          <span class="powerup-badge" id="badge-wild">1</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Medal Unlock Celebration Banner -->
+    <div id="medal-banner" class="medal-banner" role="status" aria-live="polite">
+      <div class="medal-banner-icon" id="medal-banner-icon">🏅</div>
+      <div class="medal-banner-body">
+        <div class="medal-banner-kicker">✨ 解锁新勋章！</div>
+        <div class="medal-banner-title" id="medal-banner-title">见习寿司徒</div>
+      </div>
+      <span class="medal-banner-rarity" id="medal-banner-rarity">铜</span>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Personal Leaderboard Modal -->
+    <div id="modal-ranking" class="modal-overlay">
+      <div class="modal-card modal-tall">
+        <div class="modal-header">
+          <h2>🏆 个人最高分排行榜</h2>
+          <button class="modal-close" data-close="modal-ranking">✕</button>
+        </div>
+        <div class="rank-my-summary" id="rank-my-summary"></div>
+        <div class="rank-podium" id="rank-podium"></div>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+    </div>
+
+    <!-- Daily Medal Stamp Collection Modal (当日勋章簿) -->
+    <div id="modal-collection" class="modal-overlay">
+      <div class="modal-card modal-tall">
+        <div class="modal-header">
+          <h2 id="collection-modal-title">🏅 每日勋章簿</h2>
+          <button class="modal-close" data-close="modal-collection">✕</button>
+        </div>
+        <div class="today-medal-hero" id="today-medal-hero"></div>
+        <div class="daily-calendar-grid" id="daily-calendar-grid"></div>
+      </div>
+    </div>
+
+    <!-- Stage 1 -> Stage 2 Intermission Modal -->
+    <div id="modal-stage1-clear" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">🎉🍣🎊</div>
+        <h2 class="result-title">第1关轻松通关！</h2>
+        <p class="result-desc" id="stage1-clear-desc">热身完成！<br>接下来进入真正的「第2关」，冲击更高分吧！</p>
+        <div class="stage2-preview-box">
+          <div class="preview-label">下一关</div>
+          <strong id="next-stage-name">暖帘板前席</strong>
+        </div>
+        <button id="btn-go-stage2" class="btn-primary-cta full">
+          <span class="cta-main">挑战第2关！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="modal-gameover" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">😵‍💫🍣💦</div>
+        <h2 class="result-title fail">寿司盘满啦！</h2>
+        <p class="result-desc" id="gameover-desc">就差一点点！再来一把！</p>
+        <div class="result-stats" id="gameover-stats"></div>
+        <div class="modal-btn-stack">
+          <button id="btn-revive" class="btn-revive-cta">
+            <span>🔥 退回3盘到滚动带复活！（每局限1次）</span>
+          </button>
+          <button id="btn-retry" class="btn-primary-cta full">
+            <span class="cta-main">🔄 再来一局</span>
+          </button>
+          <button id="btn-fail-home" class="btn-secondary full">返回首页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 2 Victory Modal -->
+    <div id="modal-victory" class="modal-overlay">
+      <div class="modal-card modal-center victory-card">
+        <div class="result-emoji">👑🍣🌸</div>
+        <h2 class="result-title win">大将级通关！</h2>
+        <div class="unlocked-shiba-box" id="victory-score-box"></div>
+        <p class="result-desc" id="victory-rank-msg"></p>
+        <div class="result-stats" id="victory-stats"></div>
+        <div class="modal-btn-stack">
+          <button id="btn-play-again" class="btn-primary-cta full">
+            <span class="cta-main">🍣 继续冲刺更高分！</span>
+          </button>
+          <button id="btn-win-ranking" class="btn-secondary full">🏆 查看个人排行榜</button>
+          <button id="btn-win-home" class="btn-secondary full">返回首页</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Omikuji Free Item Recharge Modal -->
+    <div id="modal-omikuji" class="modal-overlay">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">⛩️🎋✨</div>
+        <h2 class="result-title">板前幸运签！</h2>
+        <p class="result-desc">抽一支幸运签，免费补充 1 次道具！（本局每个道具限补给 1 次）</p>
+        <button id="btn-draw-omikuji" class="btn-primary-cta full">
+          <span class="cta-main">🎋 抽签补充道具！</span>
+        </button>
+        <button class="btn-secondary full" data-close="modal-omikuji">先不用</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+(function() {
+// --- js/ranking.js ---
+// Individual Player Ranking Rivals (寿司酱)
+
+const RIVAL_PLAYERS = [
+  { id: 'r1',  name: '板前总大将',   avatar: '👑', score: 28400, clears: 14, bestCombo: 9 },
+  { id: 'r2',  name: '蓝鳍金枪鱼王', avatar: '🍣', score: 24150, clears: 11, bestCombo: 8 },
+  { id: 'r3',  name: '三文鱼狂热粉', avatar: '🐟', score: 19800, clears: 9,  bestCombo: 7 },
+  { id: 'r4',  name: '黄金海胆控',   avatar: '🍥', score: 16500, clears: 7,  bestCombo: 7 },
+  { id: 'r5',  name: '元气甜虾侠',   avatar: '🍤', score: 13900, clears: 6,  bestCombo: 6 },
+  { id: 'r6',  name: '炭烤鳗鱼酱',   avatar: '🥢', score: 11600, clears: 5,  bestCombo: 6 },
+  { id: 'r7',  name: '玉子烧达人',   avatar: '🍙', score: 9450,  clears: 4,  bestCombo: 5 },
+  { id: 'r8',  name: '回转带收割机', avatar: '🍣', score: 7800,  clears: 3,  bestCombo: 5 },
+  { id: 'r9',  name: '软萌章鱼烧',   avatar: '🐙', score: 6300,  clears: 2,  bestCombo: 5 },
+  { id: 'r10', name: '手卷大师兄',   avatar: '🍙', score: 4950,  clears: 2,  bestCombo: 4 },
+  { id: 'r11', name: '加州卷小妹',   avatar: '🦀', score: 3800,  clears: 1,  bestCombo: 4 },
+  { id: 'r12', name: '热茶慢悠悠',   avatar: '🍵', score: 2850,  clears: 1,  bestCombo: 3 },
+  { id: 'r13', name: '青花鱼食客',   avatar: '🐟', score: 2100,  clears: 0,  bestCombo: 3 },
+  { id: 'r14', name: '玉米军舰党',   avatar: '🍣', score: 1450,  clears: 0,  bestCombo: 3 },
+  { id: 'r15', name: '豆皮稻荷君',   avatar: '🍙', score: 950,   clears: 0,  bestCombo: 2 },
+  { id: 'r16', name: '寿司店萌新',   avatar: '🥢', score: 450,   clears: 0,  bestCombo: 1 },
+];
+
+function buildPersonalRanking(playerProfile, stats) {
+  const you = {
+    id: 'you',
+    isMe: true,
+    name: playerProfile.name || '小寿司',
+    avatar: playerProfile.avatar || '🍣',
+    score: stats.highScore || 0,
+    clears: stats.stage2Clears || 0,
+    bestCombo: stats.bestCombo || 0,
+  };
+
+  const all = [...RIVAL_PLAYERS.map(r => ({ ...r, isMe: false })), you];
+  all.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.isMe) return -1;
+    if (b.isMe) return 1;
+    return b.clears - a.clears;
+  });
+
+  const myIndex = all.findIndex(p => p.isMe);
+  const above = myIndex > 0 ? all[myIndex - 1] : null;
+
+  return {
+    list: all,
+    rank: myIndex + 1,
+    totalPlayers: all.length,
+    me: all[myIndex],
+    above,
+  };
+}
+
+
+// --- js/tiles.js ---
+// 15 100% Kawaii Sushi Varieties + 1 Golden Leaf Wild Sushi (万能百搭牌)!
+// ZERO black/charcoal anywhere! Roasted nori uses fresh emerald-forest green (#347552),
+// outlines & eyes use warm cocoa-chestnut (#6b442a) for a bright, auspicious, appetizing palette!
+
+const WILD_TYPE_ID = 'wild_sushi';
+
+const WILD_TILE = {
+  id: WILD_TYPE_ID,
+  name: '金箔王冠寿司（万能）',
+  isWild: true,
+  accent: '#ffb703',
+  bg: '#ffffff',
+  svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+    <path d="M9 17 L11 13 L13 17 L17 19 L13 21 L11 25 L9 21 L5 19 Z" fill="#ffd95a"/>
+    <path d="M53 15 L54.5 12 L56 15 L59 16.5 L56 18 L54.5 21 L53 18 L50 16.5 Z" fill="#ffd95a"/>
+    <path d="M22 18 L24 8 L30 13 L32 6 L34 13 L40 8 L42 18 Z" fill="#ffdf4d" stroke="#8a5614" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="32" cy="14" r="2.2" fill="#e63946"/>
+    <rect x="12" y="33" width="40" height="21" rx="10" fill="#fffdf9" stroke="#8a5614" stroke-width="2.2"/>
+    <path d="M8 34 C8 20 20 16 32 16 C44 16 56 20 56 34 C56 38 48 39 32 39 C16 39 8 38 8 34 Z" fill="#ffcf40" stroke="#8a5614" stroke-width="2.2"/>
+    <path d="M18 22 Q21 28 20 35" fill="none" stroke="#fff7cc" stroke-width="3" stroke-linecap="round"/>
+    <path d="M31 19 Q34 27 33 36" fill="none" stroke="#fff7cc" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 22 Q46 28 45 35" fill="none" stroke="#fff7cc" stroke-width="3" stroke-linecap="round"/>
+    <path d="M21 43 Q24 40 27 43" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M37 43 Q40 40 43 43" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="18" cy="46" rx="3" ry="1.7" fill="#ff8fa3" opacity="0.85"/>
+    <ellipse cx="46" cy="46" rx="3" ry="1.7" fill="#ff8fa3" opacity="0.85"/>
+    <rect x="21" y="45.5" width="22" height="11.5" rx="5.5" fill="#e63946" stroke="#8a5614" stroke-width="1.8"/>
+    <text x="32" y="54" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fffdf5">万能</text>
+  </svg>`
+};
+
+const TILE_TYPES = [
+  {
+    id: 'maguro',
+    name: '金枪鱼握寿司',
+    accent: '#c9182b',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="32" cy="53" rx="22" ry="4.5" fill="#f3d4d8" opacity="0.7"/>
+      <rect x="13" y="30" width="38" height="22" rx="11" fill="#fffdf9" stroke="#7a5238" stroke-width="2.2"/>
+      <!-- Deep velvety ruby-crimson Tuna (unmistakably DARK RED, smooth glossy finish!) -->
+      <path d="M9 32 C9 16 21 12 32 12 C43 12 55 16 55 32 C55 36.5 47 37.5 32 37.5 C17 37.5 9 36.5 9 32 Z" fill="#c9182b" stroke="#7a0d1b" stroke-width="2.2"/>
+      <!-- Smooth ruby gloss highlight (NO tiger stripes so it never looks like Salmon!) -->
+      <path d="M18 19 Q32 14 46 19" fill="none" stroke="#ff6b7d" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+      <ellipse cx="22" cy="22" rx="5.5" ry="2.2" fill="#ffffff" opacity="0.42" transform="rotate(-12 22 22)"/>
+      <circle cx="24" cy="43" r="2.4" fill="#6b442a"/>
+      <circle cx="40" cy="43" r="2.4" fill="#6b442a"/>
+      <circle cx="23.2" cy="42.1" r="0.9" fill="#fff"/>
+      <circle cx="39.2" cy="42.1" r="0.9" fill="#fff"/>
+      <ellipse cx="19" cy="46" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.82"/>
+      <ellipse cx="45" cy="46" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.82"/>
+      <path d="M29 45 Q32 48.5 35 45" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'salmon',
+    name: '三文鱼握寿司',
+    accent: '#ffa229',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="32" cy="53" rx="22" ry="4.5" fill="#f7e6cc" opacity="0.7"/>
+      <rect x="13" y="31" width="38" height="21" rx="10.5" fill="#fffdf9" stroke="#7a5238" stroke-width="2.2"/>
+      <!-- Bright sunny apricot-orange Salmon with BOLD white fat stripes + big onion/mayo crown! -->
+      <path d="M9 33 C9 18 21 14 32 14 C43 14 55 18 55 33 C55 37 47 38 32 38 C17 38 9 37 9 33 Z" fill="#ffa333" stroke="#b86214" stroke-width="2.2"/>
+      <!-- Bold wide creamy-white tiger stripes -->
+      <path d="M14 23 L21 36" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M24 17 L31 36" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M35 17 L42 36" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M45 21 L50 34" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+      <!-- Signature white onion & lush green scallion topping on top of Salmon! -->
+      <ellipse cx="32" cy="14" rx="10" ry="4.2" fill="#ffffff" stroke="#b86214" stroke-width="1.6"/>
+      <circle cx="28" cy="13.5" r="3" fill="#52c472" stroke="#2c7a44" stroke-width="1.4"/>
+      <circle cx="35.5" cy="13.5" r="3" fill="#6ad686" stroke="#2c7a44" stroke-width="1.4"/>
+      <path d="M21 43.5 Q24 40.5 27 43.5" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M37 43.5 Q40 40.5 43 43.5" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="19" cy="47" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.82"/>
+      <ellipse cx="45" cy="47" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.82"/>
+      <path d="M29.5 46 Q32 49 34.5 46" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'tamago',
+    name: '玉子烧寿司',
+    accent: '#f4c430',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="32" cy="53" rx="22" ry="4.5" fill="#f0e6c2" opacity="0.7"/>
+      <rect x="14" y="33" width="36" height="19" rx="9" fill="#fffdf9" stroke="#8a6544" stroke-width="2.2"/>
+      <rect x="10" y="15" width="44" height="22" rx="9" fill="#ffe169" stroke="#a67c1c" stroke-width="2.2"/>
+      <ellipse cx="22" cy="20" rx="6" ry="2.2" fill="#ffffff" opacity="0.65"/>
+      <!-- Fresh roasted forest-green nori belt (Zero black!) -->
+      <rect x="26" y="14" width="12" height="39" rx="2.8" fill="#357a55" stroke="#24593d" stroke-width="2"/>
+      <circle cx="19" cy="27" r="2.4" fill="#6b442a"/>
+      <circle cx="45" cy="27" r="2.4" fill="#6b442a"/>
+      <circle cx="18.2" cy="26.1" r="0.9" fill="#fff"/>
+      <circle cx="44.2" cy="26.1" r="0.9" fill="#fff"/>
+      <ellipse cx="16.5" cy="31.5" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.85"/>
+      <ellipse cx="47.5" cy="31.5" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.85"/>
+      <circle cx="32" cy="32" r="2.8" fill="#ff9eb5"/>
+    </svg>`
+  },
+  {
+    id: 'ebi',
+    name: '元气甜虾寿司',
+    accent: '#ff85a2',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="33" width="35" height="19" rx="9.5" fill="#fffdf9" stroke="#7a5238" stroke-width="2.2"/>
+      <!-- Prominent bright sakura-pink fan tail sticking up-right -->
+      <path d="M43 26 L57 11 C60 17 59 25 55 30 L44 31 Z" fill="#ff668c" stroke="#a63252" stroke-width="2.1" stroke-linejoin="round"/>
+      <!-- Soft pastel sakura-pink shrimp body (clearly PINK-WHITE, never close to red Tuna!) -->
+      <path d="M8 33 C9 19 21 15 34 17 C43 18 49 23 49 30 C49 35 41 36 28 36 C15 36 8 36 8 33 Z" fill="#ffe0ea" stroke="#b84a6a" stroke-width="2.2"/>
+      <path d="M17 20 Q20 27 18 34" fill="none" stroke="#ff7aa0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M28 18 Q31 26 29 34" fill="none" stroke="#ff7aa0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M39 20 Q41 26 39 33" fill="none" stroke="#ff7aa0" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="21" cy="44" r="2.3" fill="#6b442a"/>
+      <circle cx="35" cy="44" r="2.3" fill="#6b442a"/>
+      <ellipse cx="16.5" cy="46.8" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.8"/>
+      <ellipse cx="39.5" cy="46.8" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.8"/>
+      <path d="M25.5 46 Q28 49 30.5 46" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'ikura',
+    name: '鲑鱼籽军舰',
+    accent: '#e63946',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vivid Crimson-Red translucent Ikura pearls -->
+      <circle cx="22" cy="24" r="6" fill="#e63038" stroke="#8f1720" stroke-width="1.8"/>
+      <circle cx="32" cy="19" r="6.5" fill="#f03e47" stroke="#8f1720" stroke-width="1.8"/>
+      <circle cx="42" cy="24" r="6" fill="#e63038" stroke="#8f1720" stroke-width="1.8"/>
+      <circle cx="27" cy="27" r="6" fill="#ff4d57" stroke="#8f1720" stroke-width="1.8"/>
+      <circle cx="37" cy="27" r="6" fill="#ff4d57" stroke="#8f1720" stroke-width="1.8"/>
+      <circle cx="20.5" cy="22" r="1.7" fill="#ffe5e7"/>
+      <circle cx="30.5" cy="17" r="1.9" fill="#ffe5e7"/>
+      <circle cx="40.5" cy="22" r="1.7" fill="#ffe5e7"/>
+      <circle cx="25.5" cy="25" r="1.7" fill="#ffe5e7"/>
+      <circle cx="35.5" cy="25" r="1.7" fill="#ffe5e7"/>
+      <path d="M13 29 Q32 34 51 29 L48 52 Q32 57 16 52 Z" fill="#327552" stroke="#215238" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M17 34 Q32 38 47 34" fill="none" stroke="#47966d" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+      <circle cx="25" cy="43" r="2.6" fill="#ffffff"/>
+      <circle cx="39" cy="43" r="2.6" fill="#ffffff"/>
+      <circle cx="25.5" cy="43" r="1.2" fill="#215238"/>
+      <circle cx="39.5" cy="43" r="1.2" fill="#215238"/>
+      <ellipse cx="20.5" cy="46.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.88"/>
+      <ellipse cx="43.5" cy="46.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.88"/>
+      <path d="M29.5 46 Q32 49 34.5 46" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'uni',
+    name: '黄金海胆军舰',
+    accent: '#f5a623',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="24" rx="10" ry="7" fill="#f5a623" stroke="#996006" stroke-width="2" transform="rotate(-12 24 24)"/>
+      <ellipse cx="40" cy="24" rx="10" ry="7" fill="#ffb833" stroke="#996006" stroke-width="2" transform="rotate(12 40 24)"/>
+      <ellipse cx="32" cy="19" rx="11" ry="6.5" fill="#ffc857" stroke="#996006" stroke-width="2"/>
+      <circle cx="27" cy="19" r="1.2" fill="#c77d00"/>
+      <circle cx="32" cy="17.5" r="1.2" fill="#c77d00"/>
+      <circle cx="37" cy="19" r="1.2" fill="#c77d00"/>
+      <circle cx="32" cy="12" r="3" fill="#95d5b2" stroke="#3c7d56" stroke-width="1.5"/>
+      <!-- Warm emerald-olive roasted nori cup (Zero black!) -->
+      <path d="M13 29 Q32 34 51 29 L48 52 Q32 57 16 52 Z" fill="#3a7d58" stroke="#26593d" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M22 43 Q25 40 28 43" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M36 43 Q39 40 42 43" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="20.5" cy="46.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.88"/>
+      <ellipse cx="43.5" cy="46.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.88"/>
+      <path d="M29.5 46 Q32 49 34.5 46" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'kappa_maki',
+    name: '翡翠黄瓜卷',
+    accent: '#40916c',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Cheerful 3D angled jade-green cucumber sushi roll (NO black circle ring!) -->
+      <ellipse cx="32" cy="52" rx="19" ry="5" fill="#d8f0e0" opacity="0.8"/>
+      <!-- Emerald roasted-nori cylinder body -->
+      <path d="M13 25 L13 44 C13 51 21 55 32 55 C43 55 51 51 51 44 L51 25 Z" fill="#3a825c" stroke="#255c40" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Cute smiling face on the green nori side -->
+      <circle cx="25" cy="43" r="2.3" fill="#ffffff"/>
+      <circle cx="39" cy="43" r="2.3" fill="#ffffff"/>
+      <circle cx="25.4" cy="43" r="1.1" fill="#255c40"/>
+      <circle cx="39.4" cy="43" r="1.1" fill="#255c40"/>
+      <ellipse cx="20.5" cy="46" rx="3" ry="1.6" fill="#ff9eb5" opacity="0.9"/>
+      <ellipse cx="43.5" cy="46" rx="3" ry="1.6" fill="#ff9eb5" opacity="0.9"/>
+      <path d="M29.5 45.5 Q32 48 34.5 45.5" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>
+      <!-- Bright creamy rice top cross-section -->
+      <ellipse cx="32" cy="24" rx="19" ry="10.5" fill="#ffffff" stroke="#255c40" stroke-width="2.2"/>
+      <!-- Crisp bright jade cucumber core (clean cross-section, no eye-like dots!) -->
+      <ellipse cx="32" cy="24" rx="10.5" ry="6" fill="#63cf88" stroke="#2d7a4a" stroke-width="1.8"/>
+      <ellipse cx="32" cy="24" rx="5.5" ry="3" fill="#ccf5d9"/>
+    </svg>`
+  },
+  {
+    id: 'california',
+    name: '加州反转卷',
+    accent: '#ff924c',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Cheerful 3D angled inside-out roll dusted with coral orange roe! -->
+      <path d="M13 26 L13 44 C13 51 21 55 32 55 C43 55 51 51 51 44 L51 26 Z" fill="#fff8ee" stroke="#c97942" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Orange tobiko sparkles on the white rice side -->
+      <circle cx="19" cy="36" r="2.2" fill="#ff7b3b"/>
+      <circle cx="45" cy="36" r="2.2" fill="#ff7b3b"/>
+      <circle cx="22" cy="48" r="2" fill="#ff7b3b"/>
+      <circle cx="42" cy="48" r="2" fill="#ff7b3b"/>
+      <!-- Cute smiling face -->
+      <circle cx="26" cy="42" r="2.3" fill="#6b442a"/>
+      <circle cx="38" cy="42" r="2.3" fill="#6b442a"/>
+      <ellipse cx="22" cy="45" rx="2.8" ry="1.5" fill="#ff9eb5" opacity="0.85"/>
+      <ellipse cx="42" cy="45" rx="2.8" ry="1.5" fill="#ff9eb5" opacity="0.85"/>
+      <path d="M29.8 44.5 Q32 47 34.2 44.5" fill="none" stroke="#6b442a" stroke-width="1.9" stroke-linecap="round"/>
+      <!-- Top cross-section: avocado + coral crab + golden egg! -->
+      <ellipse cx="32" cy="25" rx="19" ry="10.5" fill="#fffdf8" stroke="#c97942" stroke-width="2.2"/>
+      <ellipse cx="32" cy="25" rx="12" ry="6.8" fill="#3d835c"/>
+      <circle cx="27" cy="24" r="4.5" fill="#8ee08e"/>
+      <circle cx="37" cy="24" r="4.5" fill="#ff6b78"/>
+      <circle cx="32" cy="27.5" r="4" fill="#ffe169"/>
+    </svg>`
+  },
+  {
+    id: 'inari',
+    name: '豆皮稻荷寿司',
+    accent: '#c97b36',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="32" cy="54" rx="22" ry="4.5" fill="#f0dfc2" opacity="0.7"/>
+      <path d="M11 38 C11 21 20 15 32 15 C44 15 53 21 53 38 C53 49 45 53 32 53 C19 53 11 49 11 38 Z" fill="#e0944a" stroke="#8c5420" stroke-width="2.2"/>
+      <ellipse cx="32" cy="19" rx="13" ry="5" fill="#fffdf7" stroke="#8c5420" stroke-width="2"/>
+      <circle cx="28" cy="18.5" r="1.2" fill="#8c5420"/>
+      <circle cx="36" cy="19" r="1.2" fill="#8c5420"/>
+      <circle cx="32" cy="17" r="1.2" fill="#8c5420"/>
+      <circle cx="23.5" cy="35" r="2.6" fill="#6b442a"/>
+      <circle cx="40.5" cy="35" r="2.6" fill="#6b442a"/>
+      <circle cx="22.6" cy="34" r="1" fill="#fff"/>
+      <circle cx="39.6" cy="34" r="1" fill="#fff"/>
+      <ellipse cx="18" cy="39" rx="3.5" ry="2" fill="#ff9eb5" opacity="0.82"/>
+      <ellipse cx="46" cy="39" rx="3.5" ry="2" fill="#ff9eb5" opacity="0.82"/>
+      <path d="M29 38.5 Q32 42 35 38.5" fill="none" stroke="#6b442a" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'unagi',
+    name: '炭烤鳗鱼寿司',
+    accent: '#9c5228',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="13" y="31" width="38" height="21" rx="10" fill="#fffdf9" stroke="#7a5238" stroke-width="2.2"/>
+      <!-- Warm caramelized honey-glaze eel -->
+      <path d="M8 32 C9 17 20 14 32 14 C44 14 55 17 56 32 C56 36 47 37 32 37 C17 37 8 36 8 32 Z" fill="#9c5127" stroke="#663214" stroke-width="2.2"/>
+      <path d="M16 20 Q20 26 18 33" fill="none" stroke="#753916" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M46 20 Q49 26 47 33" fill="none" stroke="#753916" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="21" cy="21" rx="1.4" ry="2.2" fill="#fff3cc" transform="rotate(20 21 21)"/>
+      <ellipse cx="42" cy="22" rx="1.4" ry="2.2" fill="#fff3cc" transform="rotate(-20 42 22)"/>
+      <ellipse cx="23" cy="29" rx="1.4" ry="2.2" fill="#fff3cc" transform="rotate(-15 23 29)"/>
+      <ellipse cx="40" cy="29" rx="1.4" ry="2.2" fill="#fff3cc" transform="rotate(15 40 29)"/>
+      <!-- Fresh forest-green nori strap (Zero black!) -->
+      <rect x="28" y="14" width="8" height="38" rx="2.2" fill="#357a55" stroke="#24593d" stroke-width="1.6"/>
+      <circle cx="21" cy="43.5" r="2.3" fill="#6b442a"/>
+      <circle cx="43" cy="43.5" r="2.3" fill="#6b442a"/>
+      <ellipse cx="17.5" cy="46.5" rx="2.8" ry="1.6" fill="#ff9eb5" opacity="0.82"/>
+      <ellipse cx="46.5" cy="46.5" rx="2.8" ry="1.6" fill="#ff9eb5" opacity="0.82"/>
+    </svg>`
+  },
+  {
+    id: 'tako',
+    name: '软萌章鱼寿司',
+    accent: '#9b5de5',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="13" y="31" width="38" height="21" rx="10" fill="#fffdf9" stroke="#7a527a" stroke-width="2.2"/>
+      <path d="M9 32 C10 17 21 13 32 13 C43 13 54 17 55 32 Q49 38 43 34 Q37 38 32 34 Q27 38 21 34 Q15 38 9 32 Z" fill="#fff7fc" stroke="#7a4c94" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M10 28 C12 16 22 13 32 13 C42 13 52 16 54 28 C48 22 16 22 10 28 Z" fill="#b06fd9"/>
+      <circle cx="20" cy="28" r="2.2" fill="#e6c2ff"/>
+      <circle cx="32" cy="27" r="2.4" fill="#e6c2ff"/>
+      <circle cx="44" cy="28" r="2.2" fill="#e6c2ff"/>
+      <circle cx="24" cy="44" r="2.3" fill="#6b442a"/>
+      <circle cx="40" cy="44" r="2.3" fill="#6b442a"/>
+      <ellipse cx="19" cy="47" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.82"/>
+      <ellipse cx="45" cy="47" rx="3" ry="1.7" fill="#ff9eb5" opacity="0.82"/>
+      <path d="M29.5 46 Q32 49 34.5 46" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'saba',
+    name: '青花鱼押寿司',
+    accent: '#4895ef',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <rect x="11" y="30" width="42" height="23" rx="6" fill="#fffdf9" stroke="#486e9e" stroke-width="2.2"/>
+      <rect x="10" y="15" width="44" height="18" rx="6" fill="#64a6f0" stroke="#365c8c" stroke-width="2.2"/>
+      <path d="M12 27 L52 27 L52 32 L12 32 Z" fill="#e0f0ff"/>
+      <path d="M18 16 L24 25 M29 16 L35 25 M40 16 L46 25" stroke="#2f5280" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="32" cy="16" rx="5.5" ry="2.6" fill="#ff9eb5" stroke="#b54c66" stroke-width="1.4"/>
+      <circle cx="24" cy="42" r="2.4" fill="#365c8c"/>
+      <circle cx="40" cy="42" r="2.4" fill="#365c8c"/>
+      <circle cx="23.2" cy="41.1" r="0.9" fill="#fff"/>
+      <circle cx="39.2" cy="41.1" r="0.9" fill="#fff"/>
+      <ellipse cx="19" cy="45.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.85"/>
+      <ellipse cx="45" cy="45.5" rx="3.2" ry="1.8" fill="#ff9eb5" opacity="0.85"/>
+      <path d="M29.5 44.5 Q32 47.5 34.5 44.5" fill="none" stroke="#365c8c" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  // ===== 4 Authentic Japanese Kaiten-Zushi Desserts (シメのスイーツ!) =====
+  {
+    id: 'daigaku_imo',
+    name: '蜜汁大学芋（烤红薯）',
+    accent: '#a83b6e',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Steaming roasted Japanese Satsumaimo / Daigaku-imo (purple-ruby skin + golden honey flesh!) -->
+      <ellipse cx="32" cy="54" rx="21" ry="4.5" fill="#f3dce6" opacity="0.78"/>
+      <!-- Little warm steam puffs -->
+      <path d="M22 14 Q20 10 23 7" fill="none" stroke="#e0a6be" stroke-width="2" stroke-linecap="round"/>
+      <path d="M32 12 Q30 8 33 5" fill="none" stroke="#e0a6be" stroke-width="2" stroke-linecap="round"/>
+      <path d="M42 14 Q40 10 43 7" fill="none" stroke="#e0a6be" stroke-width="2" stroke-linecap="round"/>
+      <!-- Plump split Japanese sweet potato body (deep plum-magenta skin) -->
+      <path d="M10 39 C9 25 18 18 32 18 C46 18 55 25 54 39 C53 49 44 53 32 53 C20 53 11 49 10 39 Z" fill="#a83b6e" stroke="#6e1f45" stroke-width="2.2"/>
+      <!-- Golden-butter baked sweet potato split center with honey sheen -->
+      <ellipse cx="32" cy="31" rx="17" ry="11.5" fill="#ffd95c" stroke="#c48619" stroke-width="2"/>
+      <ellipse cx="26" cy="26" rx="6" ry="2.6" fill="#fff5cc" opacity="0.8"/>
+      <!-- Toasted golden-cocoa sesame seeds (zero black!) -->
+      <ellipse cx="21" cy="28" rx="1.4" ry="2.2" fill="#7a4424" transform="rotate(-20 21 28)"/>
+      <ellipse cx="43" cy="27" rx="1.4" ry="2.2" fill="#7a4424" transform="rotate(20 43 27)"/>
+      <ellipse cx="32" cy="23" rx="1.3" ry="2" fill="#7a4424" transform="rotate(8 32 23)"/>
+      <!-- Kawaii smiling face on the warm golden imo -->
+      <circle cx="25" cy="33" r="2.3" fill="#6b442a"/>
+      <circle cx="39" cy="33" r="2.3" fill="#6b442a"/>
+      <circle cx="24.2" cy="32.1" r="0.85" fill="#fff"/>
+      <circle cx="38.2" cy="32.1" r="0.85" fill="#fff"/>
+      <ellipse cx="20.5" cy="36" rx="3" ry="1.6" fill="#ff8fa3" opacity="0.85"/>
+      <ellipse cx="43.5" cy="36" rx="3" ry="1.6" fill="#ff8fa3" opacity="0.85"/>
+      <path d="M29.5 35.5 Q32 38.5 34.5 35.5" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'matcha_parfait',
+    name: '宇治抹茶圣代',
+    accent: '#4caf68',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Crisp Kyoto Matcha Parfait in a clear pastel-blue sundae glass -->
+      <path d="M18 32 L46 32 L41 50 Q32 54 23 50 Z" fill="#d9f2ff" stroke="#5b9ab8" stroke-width="2.1" stroke-linejoin="round"/>
+      <path d="M26 52 L38 52 L41 57 L23 57 Z" fill="#bce6fa" stroke="#5b9ab8" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Matcha cream layer inside glass -->
+      <path d="M21 36 L43 36 L40 47 Q32 50 24 47 Z" fill="#74cf86"/>
+      <!-- Tall swirled Kyoto Matcha soft-serve cone on top -->
+      <path d="M16 32 C16 25 22 23 32 23 C42 23 48 25 48 32 Z" fill="#52b86a" stroke="#2c753f" stroke-width="2.1"/>
+      <path d="M20 25 C20 18 25 16 32 16 C39 16 44 18 44 25 Z" fill="#63cc7b" stroke="#2c753f" stroke-width="2"/>
+      <path d="M25 18 C26 11 31 8 34 8 C35 12 38 14 39 18 Z" fill="#7be090" stroke="#2c753f" stroke-width="1.9" stroke-linejoin="round"/>
+      <!-- Little pink shiratama / cherry garnish -->
+      <circle cx="43" cy="21" r="4.5" fill="#ff6685" stroke="#a62b45" stroke-width="1.8"/>
+      <circle cx="41.5" cy="19.5" r="1.4" fill="#ffe0e8"/>
+      <!-- Cute face on the glass -->
+      <circle cx="26.5" cy="41.5" r="2.2" fill="#2c5e3a"/>
+      <circle cx="37.5" cy="41.5" r="2.2" fill="#2c5e3a"/>
+      <ellipse cx="23" cy="44.2" rx="2.6" ry="1.4" fill="#ff9eb5" opacity="0.9"/>
+      <ellipse cx="41" cy="44.2" rx="2.6" ry="1.4" fill="#ff9eb5" opacity="0.9"/>
+      <path d="M30 43.8 Q32 46.2 34 43.8" fill="none" stroke="#2c5e3a" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'ichigo_daifuku',
+    name: '草莓大福',
+    accent: '#ff4769',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Plump Japanese Strawberry Mochi (Ichigo Daifuku) -->
+      <ellipse cx="32" cy="54" rx="21" ry="4.5" fill="#ffd9e2" opacity="0.75"/>
+      <!-- Juicy bright ruby strawberry sitting snugly on top -->
+      <path d="M20 26 C20 14 26 9 32 9 C38 9 44 14 44 26 C44 33 38 35 32 35 C26 35 20 33 20 26 Z" fill="#ff4265" stroke="#a81d39" stroke-width="2.1"/>
+      <circle cx="27" cy="18" r="1.2" fill="#ffe8a3"/>
+      <circle cx="37" cy="18" r="1.2" fill="#ffe8a3"/>
+      <circle cx="32" cy="23" r="1.2" fill="#ffe8a3"/>
+      <circle cx="25" cy="24" r="1.1" fill="#ffe8a3"/>
+      <circle cx="39" cy="24" r="1.1" fill="#ffe8a3"/>
+      <!-- Fresh green strawberry crown leaves -->
+      <path d="M23 12 Q28 15 32 10 Q36 15 41 12 Q36 18 32 16 Q28 18 23 12 Z" fill="#52c472" stroke="#287a40" stroke-width="1.6" stroke-linejoin="round"/>
+      <!-- Soft rosy-white mochi wrap cradling the strawberry -->
+      <path d="M10 38 C10 27 18 24 23 26 Q32 32 41 26 C46 24 54 27 54 38 C54 49 45 54 32 54 C19 54 10 49 10 38 Z" fill="#fff5f7" stroke="#c97b8e" stroke-width="2.2"/>
+      <!-- Cute kawaii face on the mochi -->
+      <path d="M21.5 41 Q24.5 38 27.5 41" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M36.5 41 Q39.5 38 42.5 41" fill="none" stroke="#6b442a" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="18.5" cy="44.5" rx="3.4" ry="1.9" fill="#ff9eb5" opacity="0.88"/>
+      <ellipse cx="45.5" cy="44.5" rx="3.4" ry="1.9" fill="#ff9eb5" opacity="0.88"/>
+      <path d="M29.5 44 Q32 47 34.5 44" fill="none" stroke="#6b442a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`
+  },
+  {
+    id: 'dango',
+    name: '三色花见团子',
+    accent: '#ff8fab',
+    bg: '#ffffff',
+    svg: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <!-- Iconic Japanese 3-Color Hanami Dango on diagonal bamboo skewer -->
+      <line x1="10" y1="54" x2="54" y2="10" stroke="#b88446" stroke-width="4.2" stroke-linecap="round"/>
+      <!-- Bottom: Matcha Green Dango -->
+      <circle cx="20" cy="44" r="10.5" fill="#7be090" stroke="#347a44" stroke-width="2.2"/>
+      <ellipse cx="16.5" cy="40" rx="3" ry="1.6" fill="#d9ffe0" opacity="0.8" transform="rotate(-30 16.5 40)"/>
+      <!-- Middle: Snow White Dango -->
+      <circle cx="32" cy="32" r="10.8" fill="#fffdf9" stroke="#8a6c54" stroke-width="2.2"/>
+      <circle cx="29" cy="31" r="1.7" fill="#6b442a"/>
+      <circle cx="35.5" cy="31" r="1.7" fill="#6b442a"/>
+      <ellipse cx="26.5" cy="33.8" rx="2.1" ry="1.1" fill="#ff9eb5" opacity="0.85"/>
+      <ellipse cx="38" cy="33.8" rx="2.1" ry="1.1" fill="#ff9eb5" opacity="0.85"/>
+      <path d="M30.5 34 Q32.2 36 34 34" fill="none" stroke="#6b442a" stroke-width="1.7" stroke-linecap="round"/>
+      <!-- Top: Sakura Pink Dango -->
+      <circle cx="44" cy="20" r="10.5" fill="#ff9eb5" stroke="#b54a66" stroke-width="2.2"/>
+      <ellipse cx="40.5" cy="16" rx="3" ry="1.6" fill="#ffe5ec" opacity="0.85" transform="rotate(-30 40.5 16)"/>
+    </svg>`
+  }
+];
+
+function isWildType(id) {
+  return id === WILD_TYPE_ID;
+}
+
+function getTileType(id) {
+  if (id === WILD_TYPE_ID) return WILD_TILE;
+  return TILE_TYPES.find(t => t.id === id) || TILE_TYPES[0];
+}
+
+
+// --- js/audio.js ---
+// Synthesized Japanese-flavored Web Audio SFX & optional Festival BGM
+// Zero external audio dependencies — crisp, lightweight, instant!
+
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.soundEnabled = true;
+    this.bgmTimer = null;
+    this.bgmStep = 0;
+  }
+
+  ensureCtx() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  // Called on first user gesture to gently start BGM if sound is enabled
+  unlock() {
+    if (!this.soundEnabled) return;
+    this.ensureCtx();
+    if (!this.bgmTimer) {
+      this.startBgm();
+    }
+  }
+
+  toggleSound() {
+    this.soundEnabled = !this.soundEnabled;
+    if (this.soundEnabled) {
+      this.ensureCtx();
+      this.startBgm();
+      this.playTap();
+    } else {
+      this.stopBgm();
+    }
+    return this.soundEnabled;
+  }
+
+  get sfxEnabled() {
+    return this.soundEnabled;
+  }
+
+  get bgmEnabled() {
+    return this.soundEnabled;
+  }
+
+  // Woodblock / Hyoshigi tap sound when picking a tile
+  playTap() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(290, now + 0.055);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  // Blocked tile dull thud
+  playBlocked() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  // Japanese Yo-scale pentatonic chime on 3-match clear (rises with combo!)
+  playMatch(combo = 1) {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Japanese Yo pentatonic scale (D5, E5, G5, A5, B5, D6, E6, G6)
+    const scale = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66, 1318.51, 1567.98];
+    const baseIdx = Math.min(combo - 1, scale.length - 3);
+    const notes = [scale[baseIdx], scale[baseIdx + 1], scale[baseIdx + 2]];
+
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + i * 0.055;
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.2, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  }
+
+  // Power-up swoosh / shamisen pluck
+  playItem() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const freqs = [440, 587.33, 880];
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + i * 0.045;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.16, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    });
+  }
+
+  // Danger warning pulse when 6/7 slots filled
+  playWarning() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(310, now);
+    gain.gain.setValueAtTime(0.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  // Stage Clear celebratory Matsuri fanfare
+  playWin() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const melody = [
+      { f: 587.33, t: 0.0, d: 0.14 },
+      { f: 659.25, t: 0.12, d: 0.14 },
+      { f: 783.99, t: 0.24, d: 0.14 },
+      { f: 880.00, t: 0.36, d: 0.18 },
+      { f: 1174.66, t: 0.52, d: 0.45 },
+    ];
+    melody.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.22, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.02);
+    });
+  }
+
+  // Game Over comical descending notes
+  playFail() {
+    if (!this.sfxEnabled) return;
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const notes = [392.0, 349.23, 311.13, 246.94];
+    notes.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const t = now + i * 0.13;
+      osc.frequency.setValueAtTime(f, t);
+      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    });
+  }
+
+  // Gentle, bouncy Japanese pentatonic festival BGM loop
+  startBgm() {
+    this.stopBgm();
+    if (!this.bgmEnabled) return;
+
+    // Catchy upbeat Japanese Yo-scale motif (16 steps)
+    const melody = [
+      587.33, 0, 659.25, 783.99,
+      880.00, 0, 783.99, 659.25,
+      587.33, 659.25, 783.99, 0,
+      987.77, 880.00, 783.99, 0,
+      1174.66, 0, 987.77, 880.00,
+      783.99, 0, 659.25, 587.33,
+      659.25, 783.99, 880.00, 783.99,
+      587.33, 0, 0, 0
+    ];
+    const bass = [
+      293.66, 0, 0, 0, 220.0, 0, 0, 0,
+      293.66, 0, 0, 0, 329.63, 0, 220.0, 0,
+      293.66, 0, 0, 0, 196.0, 0, 0, 0,
+      220.0, 0, 329.63, 0, 293.66, 0, 0, 0
+    ];
+
+    const stepMs = 210;
+    this.bgmTimer = setInterval(() => {
+      if (!this.bgmEnabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const idx = this.bgmStep % melody.length;
+
+      // Soft Koto/Marimba melody pluck
+      const mf = melody[idx];
+      if (mf > 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(mf, now);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      // Soft Taiko/Shamisen bass pulse
+      const bf = bass[idx];
+      if (bf > 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(bf, now);
+        gain.gain.setValueAtTime(0.055, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+
+      this.bgmStep++;
+    }, stepMs);
+  }
+
+  stopBgm() {
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  }
+}
+
+const sound = new SoundEngine();
+
+
+// --- js/medals.js ---
+
+// Daily Medal System (每日限定寿司勋章簿)
+// Every calendar day has a deterministic unique Sushi Medal!
+// Tier 1 ('silver'): cleared Stage 1 today (今日打卡银章)
+// Tier 2 ('gold'):   cleared Stage 2 today (今日通关金章)
+
+function formatDateKey(year, month1Based, day) {
+  return `${year}-${String(month1Based).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function getTodayParts() {
+  const d = new Date();
+  return {
+    year: d.getFullYear(),
+    month: d.getMonth() + 1,
+    day: d.getDate(),
+    key: formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate()),
+  };
+}
+
+function getDaysInMonth(year, month1Based) {
+  return new Date(year, month1Based, 0).getDate();
+}
+
+/**
+ * Deterministic daily sushi medal for any YYYY-MM-DD date
+ */
+function getDailyMedalMeta(year, month1Based, day) {
+  const key = formatDateKey(year, month1Based, day);
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 37 + key.charCodeAt(i)) >>> 0;
+  }
+  const tile = TILE_TYPES[hash % TILE_TYPES.length];
+  return {
+    key,
+    year,
+    month: month1Based,
+    day,
+    dateShort: `${month1Based}/${day}`,
+    dateFull: `${month1Based}月${day}日`,
+    tileId: tile.id,
+    tile,
+    title: `${month1Based}月${day}日 · ${tile.name}章`,
+  };
+}
+
+/**
+ * Computes consecutive daily medal streak ending today (or yesterday if not earned today yet)
+ */
+function computeDailyStreak(dailyMedalsMap) {
+  const d = new Date();
+  const todayKey = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  if (!dailyMedalsMap[todayKey]) {
+    d.setDate(d.getDate() - 1);
+  }
+  let streak = 0;
+  while (true) {
+    const k = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (dailyMedalsMap[k]) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+/**
+ * Renders a circular daily medal stamp badge wrapping the day's sushi SVG
+ */
+function buildDailyMedalHtml(meta, tier = null) {
+  // tier: null (unearned) | 'silver' | 'gold'
+  const cls = tier === 'gold' ? 'tier-gold' : (tier === 'silver' ? 'tier-silver' : 'tier-locked');
+  const crown = tier === 'gold' ? '<span class="daily-medal-crown">👑</span>' : '';
+  return `
+    <div class="daily-medal-coin ${cls}">
+      ${crown}
+      <div class="daily-medal-art">${meta.tile.svg}</div>
+    </div>
+  `;
+}
+
+function getMonthCollectionStats(dailyMedalsMap) {
+  const { year, month } = getTodayParts();
+  const daysTotal = getDaysInMonth(year, month);
+  let earned = 0;
+  let goldCount = 0;
+  for (let day = 1; day <= daysTotal; day++) {
+    const k = formatDateKey(year, month, day);
+    const rec = dailyMedalsMap[k];
+    if (rec) {
+      earned++;
+      if (rec.tier === 'gold') goldCount++;
+    }
+  }
+  return {
+    year,
+    month,
+    daysTotal,
+    earned,
+    goldCount,
+    streak: computeDailyStreak(dailyMedalsMap),
+  };
+}
+
+function getTileSvgById(id) {
+  return getTileType(id).svg;
+}
+
+
+// --- js/levelGen.js ---
+
+// Tighter board coordinate box (10.8 x 9.6 units, 1 plate = 2 x 2 units)
+// Makes EVERY round sushi plate large, tactile, and crisp!
+const BOARD_UNITS_W = 10.8;
+const BOARD_UNITS_H = 9.6;
+
+// 6 harmonious, 24-layer towering Peek-a-Boo Stage 2 layouts (randomly chosen every run!)
+const STAGE2_SHAPES = [
+  { id: 'fortress', name: '板前叠叠塔' },
+  { id: 'diamond', name: '和风菱形阵' },
+  { id: 'blossom', name: '满开樱花阵' },
+  { id: 'butterfly', name: '锦鲤双翼阵' },
+  { id: 'twin_peaks', name: '双峰寿司山' },
+  { id: 'crescent', name: '满月抱珠阵' },
+];
+
+const DAILY_SHAPES = STAGE2_SHAPES;
+
+function getTodayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+let lastPickedShapeId = null;
+
+function pickRandomShape(avoidId = lastPickedShapeId) {
+  const pool = STAGE2_SHAPES.filter(s => s.id !== avoidId);
+  const chosen = pool[Math.floor(Math.random() * pool.length)] || STAGE2_SHAPES[0];
+  lastPickedShapeId = chosen.id;
+  return chosen;
+}
+
+function getTodayShape() {
+  return pickRandomShape();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+function pushSlot(slots, gx, gy, layer) {
+  slots.push({
+    gx: clamp(gx, 0.14, BOARD_UNITS_W - 2.14),
+    gy: clamp(gy, 0.62, BOARD_UNITS_H - 2.12),
+    layer,
+    rot: 0,
+    deck: 'main',
+  });
+}
+
+function addRow(slots, { cx, y, count, stepX = 2.08, layer }) {
+  const startX = cx - ((count - 1) * stepX) / 2;
+  for (let i = 0; i < count; i++) {
+    pushSlot(slots, startX + i * stepX, y, layer);
+  }
+}
+
+/**
+ * Generates Stage 1 (Opening Warmup):
+ * Tightly woven 12-plate Peek-a-Boo cluster in Permanent Zone + 6 on Conveyor Belt = 18 plates!
+ */
+function generateStage1() {
+  const mainSlots = [];
+  const cx = 4.4;
+  const cy = 3.95;
+
+  addRow(mainSlots, { cx, y: cy - 1.95, count: 2, stepX: 2.15, layer: 0 });
+  addRow(mainSlots, { cx, y: cy,        count: 3, stepX: 2.15, layer: 0 });
+  addRow(mainSlots, { cx, y: cy + 1.95, count: 2, stepX: 2.15, layer: 0 });
+
+  addRow(mainSlots, { cx, y: cy - 1.05, count: 2, stepX: 2.2, layer: 1 });
+  addRow(mainSlots, { cx, y: cy + 1.05, count: 2, stepX: 2.2, layer: 1 });
+  pushSlot(mainSlots, cx, cy - 3.05, 1);
+
+  const beltCount = 6;
+  const starterTypes = ['maguro', 'daigaku_imo', 'kappa_maki'];
+  let pool = [];
+  for (let i = 0; i < 2; i++) {
+    for (const t of starterTypes) pool.push(t, t, t);
+  }
+  pool = shuffle(pool);
+
+  const tiles = [];
+  mainSlots.forEach((pos, idx) => {
+    tiles.push({
+      id: `t1_m_${idx}`,
+      type: pool[idx],
+      gx: pos.gx,
+      gy: pos.gy,
+      layer: pos.layer,
+      rot: 0,
+      deck: 'main',
+      status: 'board',
+    });
+  });
+
+  for (let i = 0; i < beltCount; i++) {
+    tiles.push({
+      id: `t1_b_${i}`,
+      type: pool[mainSlots.length + i],
+      gx: 0,
+      gy: 0,
+      layer: 0,
+      rot: 0,
+      deck: 'belt',
+      status: 'belt',
+    });
+  }
+
+  return tiles;
+}
+
+/**
+ * 6-phase Peek-a-Boo weave offset table.
+ * Every consecutive layer (L vs L-1 and L-2) shifts by 0.65–1.35 plate-radii,
+ * guaranteeing ZERO dead-center blind tubes across all 24 layers!
+ */
+const PEEK_WEAVE = [
+  [ 0.00,  0.00],
+  [ 0.62, -0.50],
+  [-0.58, -0.46],
+  [ 0.54,  0.52],
+  [-0.58,  0.46],
+  [ 0.08, -0.66],
+];
+
+/**
+ * Builds 6 deep, sculptural, 24-LAYER Peek-a-Boo Stage 2 layouts!
+ * - 24 distinct layers (layer 0 .. layer 23) -> ~176–215 plates in permanent stack + 30 on belt!
+ * - Strictly ZERO same-layer overlap (>= 2.0 units spacing within every layer).
+ * - Anti-blind weave against the immediately underlying 2 layers so EVERY layer you uncover
+ *   reveals tantalizing half-peeking sushi plates underneath!
+ */
+function buildStage2MainSlots(shapeId) {
+  const slots = [];
+  const cx = 4.4;
+  const cy = 4.05;
+  const NUM_LAYERS = 24;
+
+  const addLayerPoints = (layer, points) => {
+    const layerPts = [];
+    for (let [gx, gy] of points) {
+      gx = clamp(gx, 0.14, BOARD_UNITS_W - 2.14);
+      gy = clamp(gy, 0.62, BOARD_UNITS_H - 2.12);
+
+      // Guard 1: ZERO same-layer overlap
+      if (layerPts.some(p => Math.hypot(p.gx - gx, p.gy - gy) < 1.98)) continue;
+
+      // Guard 2: Anti-blind Peek-a-Boo check against the 2 layers right below
+      const isTooCentered = (tx, ty) =>
+        slots.some(p => p.layer >= layer - 2 && p.layer < layer && Math.hypot(p.gx - tx, p.gy - ty) < 0.45);
+
+      if (isTooCentered(gx, gy)) {
+        const nudges = [
+          [0.54, -0.42], [-0.54, 0.42], [0.54, 0.42], [-0.54, -0.42],
+          [0.64, 0], [-0.64, 0], [0, 0.58], [0, -0.58],
+        ];
+        for (const [nx, ny] of nudges) {
+          const tx = clamp(gx + nx, 0.14, BOARD_UNITS_W - 2.14);
+          const ty = clamp(gy + ny, 0.62, BOARD_UNITS_H - 2.12);
+          const okSame = !layerPts.some(p => Math.hypot(p.gx - tx, p.gy - ty) < 1.98);
+          if (okSame && !isTooCentered(tx, ty)) {
+            gx = tx;
+            gy = ty;
+            break;
+          }
+        }
+      }
+
+      const pt = { gx, gy, layer, rot: 0, deck: 'main' };
+      layerPts.push(pt);
+      slots.push(pt);
+    }
+  };
+
+  const gridPts = ({ cx: gcx, cy: gcy, cols, rows, stepX = 2.1, stepY = 2.04 }) => {
+    const pts = [];
+    const sx = gcx - ((cols - 1) * stepX) / 2;
+    const sy = gcy - ((rows - 1) * stepY) / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        pts.push([sx + c * stepX, sy + r * stepY]);
+      }
+    }
+    return pts;
+  };
+
+  const rowPts = (rcx, y, count, stepX = 2.1) => {
+    const pts = [];
+    const sx = rcx - ((count - 1) * stepX) / 2;
+    for (let i = 0; i < count; i++) pts.push([sx + i * stepX, y]);
+    return pts;
+  };
+
+  const ringPts = (rcx, rcy, count, rx, ry, startAngle = -Math.PI / 2) => {
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const a = startAngle + (Math.PI * 2 * i) / count;
+      pts.push([rcx + Math.cos(a) * rx, rcy + Math.sin(a) * ry]);
+    }
+    return pts;
+  };
+
+  const mirrorPts = (mcx, rightCoords) => {
+    const pts = [];
+    for (const [dx, y] of rightCoords) {
+      if (Math.abs(dx) < 0.05) pts.push([mcx, y]);
+      else {
+        pts.push([mcx - dx, y]);
+        pts.push([mcx + dx, y]);
+      }
+    }
+    return pts;
+  };
+
+  if (shapeId === 'fortress') {
+    // 24-Layer Classic Towering Wooden Sushi Platter (板前叠叠塔)
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      if (l < 6) {
+        // Deep broad base: alternating 4x4 and 4x3 woven strata
+        const rows = l % 2 === 0 ? 4 : 3;
+        addLayerPoints(l, gridPts({ cx: cx + wx * 0.65, cy: cy + wy * 0.65, cols: 4, rows, stepX: 2.12, stepY: 2.04 }));
+      } else if (l < 14) {
+        // Thick core: alternating 3x3 and 4x2 woven strata
+        const cols = l % 2 === 0 ? 3 : 4;
+        const rows = l % 2 === 0 ? 3 : 2;
+        addLayerPoints(l, gridPts({ cx: cx + wx * 0.85, cy: cy + wy * 0.85, cols, rows, stepX: 2.12, stepY: 2.06 }));
+      } else if (l < 21) {
+        // Sculpted upper tiers: 3x2 / 2x3 alternating weave
+        const cols = l % 2 === 0 ? 3 : 2;
+        const rows = l % 2 === 0 ? 2 : 3;
+        addLayerPoints(l, gridPts({ cx: cx + wx * 0.9, cy: cy + wy * 0.9, cols, rows, stepX: 2.16, stepY: 2.1 }));
+      } else if (l < 23) {
+        // Pre-crown: 3x2 tightly woven
+        addLayerPoints(l, gridPts({ cx: cx + wx * 0.75, cy: cy + wy * 0.75, cols: 3, rows: 2, stepX: 2.2, stepY: 2.15 }));
+      } else {
+        // Layer 23 Crown: 3x2 bright top + 2 wing peaks = 8 clickable starters!
+        addLayerPoints(l, [
+          ...gridPts({ cx: cx + 0.2, cy: cy + 0.15, cols: 3, rows: 2, stepX: 2.24, stepY: 2.18 }),
+          [0.42, cy - 2.65],
+          [8.38, cy + 2.55],
+        ]);
+      }
+    }
+  } else if (shapeId === 'diamond') {
+    // 24-Layer Sculptural Hex-Diamond Pyramid (和风菱形阵)
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      if (l < 6) {
+        const shiftY = wy * 0.55;
+        addLayerPoints(l, [
+          ...rowPts(cx + wx * 0.6, 0.72 + shiftY, 2, 2.14),
+          ...rowPts(cx + wx * 0.6, 2.42 + shiftY, 4, 2.12),
+          ...rowPts(cx + wx * 0.6, 4.12 + shiftY, 4, 2.12),
+          ...rowPts(cx + wx * 0.6, 5.82 + shiftY, 3, 2.12),
+          ...rowPts(cx + wx * 0.6, 7.38 + shiftY, 2, 2.14),
+        ]);
+      } else if (l < 14) {
+        const shiftY = wy * 0.7;
+        addLayerPoints(l, [
+          ...rowPts(cx + wx * 0.75, 1.35 + shiftY, 2, 2.16),
+          ...rowPts(cx + wx * 0.75, 3.2  + shiftY, 4, 2.12),
+          ...rowPts(cx + wx * 0.75, 5.05 + shiftY, 3, 2.14),
+          ...rowPts(cx + wx * 0.75, 6.85 + shiftY, 2, 2.16),
+        ]);
+      } else if (l < 21) {
+        const shiftY = wy * 0.75;
+        addLayerPoints(l, [
+          ...rowPts(cx + wx * 0.85, 2.0 + shiftY, 2, 2.18),
+          ...rowPts(cx + wx * 0.85, 4.0 + shiftY, 3, 2.16),
+          ...rowPts(cx + wx * 0.85, 6.0 + shiftY, 2, 2.18),
+        ]);
+      } else if (l < 23) {
+        addLayerPoints(l, [
+          ...rowPts(cx + wx * 0.8, 1.55 + wy * 0.6, 2, 2.2),
+          ...rowPts(cx + wx * 0.8, 3.85 + wy * 0.6, 3, 2.18),
+          ...rowPts(cx + wx * 0.8, 6.15 + wy * 0.6, 2, 2.2),
+        ]);
+      } else {
+        // Layer 23 Diamond Crown (7 bright symmetric crests)
+        addLayerPoints(l, [
+          ...rowPts(cx, 0.95, 1, 2.2),
+          ...rowPts(cx, 2.9,  2, 2.55),
+          ...rowPts(cx, 4.95, 3, 2.45),
+          ...rowPts(cx, 7.0,  1, 2.2),
+        ]);
+      }
+    }
+  } else if (shapeId === 'blossom') {
+    // 24-Layer Spiraling Blooming Sakura Flower (满开樱花阵)
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      const ang = -Math.PI / 2 + l * 0.43; // Golden-style spiral rotation each layer!
+      if (l < 6) {
+        addLayerPoints(l, [
+          ...ringPts(cx, cy, 9, 3.78 - l * 0.08, 3.25 - l * 0.06, ang),
+          ...ringPts(cx + wx * 0.4, cy + wy * 0.4, 4, 1.65, 1.58, ang + 0.4),
+        ]);
+      } else if (l < 14) {
+        const t = l - 6;
+        addLayerPoints(l, [
+          ...ringPts(cx + wx * 0.35, cy + wy * 0.35, 8, 3.32 - t * 0.06, 2.86 - t * 0.05, ang),
+          ...ringPts(cx - wx * 0.35, cy - wy * 0.35, 3, 1.32, 1.28, ang + 0.6),
+        ]);
+      } else if (l < 21) {
+        const t = l - 14;
+        addLayerPoints(l, [
+          ...ringPts(cx + wx * 0.4, cy + wy * 0.4, 6, 2.78 - t * 0.04, 2.42 - t * 0.03, ang),
+          [cx - wx * 0.75, cy - wy * 0.75],
+        ]);
+      } else if (l < 23) {
+        addLayerPoints(l, [
+          ...ringPts(cx, cy, 6, 2.65, 2.32, ang),
+          [cx + wx * 0.65, cy + wy * 0.65],
+        ]);
+      } else {
+        // Layer 23 Crown: 6 bright petals + 1 elevated center pearl = 7 starters!
+        addLayerPoints(l, [
+          ...ringPts(cx, cy, 6, 3.12, 2.7, -Math.PI / 2),
+          [cx - 0.16, cy + 0.18],
+        ]);
+      }
+    }
+  } else if (shapeId === 'butterfly') {
+    // 24-Layer Symmetric Twin Butterfly Wings (锦鲤双翼阵)
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      const dxShift = wx * 0.55;
+      const dyShift = wy * 0.58;
+      if (l < 6) {
+        addLayerPoints(l, mirrorPts(cx, [
+          [1.35 + Math.abs(dxShift) * 0.4, 0.85 + dyShift], [3.55 - Math.abs(dxShift) * 0.3, 1.15 + dyShift],
+          [1.4  + Math.abs(dxShift) * 0.4, 3.05 + dyShift], [3.65 - Math.abs(dxShift) * 0.3, 3.3  + dyShift],
+          [1.4  + Math.abs(dxShift) * 0.4, 5.25 + dyShift], [3.55 - Math.abs(dxShift) * 0.3, 5.45 + dyShift],
+          [1.35 + Math.abs(dxShift) * 0.4, 7.25 + dyShift],
+        ]));
+      } else if (l < 14) {
+        const odd = l % 2 === 1;
+        addLayerPoints(l, mirrorPts(cx, odd
+          ? [
+              [2.45 + dxShift * 0.5, 1.45 + dyShift], [2.5 + dxShift * 0.5, 3.75 + dyShift], [2.45 + dxShift * 0.5, 6.05 + dyShift],
+              [0, 1.95 + dyShift], [0, 4.15 + dyShift], [0, 6.35 + dyShift],
+            ]
+          : [
+              [1.55 + dxShift * 0.5, 1.25 + dyShift], [3.75, 2.05 + dyShift],
+              [1.6  + dxShift * 0.5, 3.55 + dyShift], [3.75, 4.35 + dyShift],
+              [1.55 + dxShift * 0.5, 5.85 + dyShift], [3.65, 6.55 + dyShift],
+            ]
+        ));
+      } else if (l < 22) {
+        const odd = l % 2 === 1;
+        addLayerPoints(l, mirrorPts(cx, odd
+          ? [
+              [2.75 + dxShift * 0.5, 2.0 + dyShift], [2.75 + dxShift * 0.5, 5.35 + dyShift],
+              [1.08, 3.7 + dyShift], [0, 1.55 + dyShift], [0, 6.25 + dyShift],
+            ]
+          : [
+              [1.85 + dxShift * 0.5, 1.65 + dyShift], [3.65, 3.45 + dyShift],
+              [1.85 + dxShift * 0.5, 5.65 + dyShift], [0, 3.85 + dyShift],
+            ]
+        ));
+      } else if (l === 22) {
+        addLayerPoints(l, mirrorPts(cx, [
+          [2.55, 2.1], [2.55, 5.65], [0, 3.9],
+        ]));
+      } else {
+        // Layer 23 Butterfly Crown (8 bright symmetric wing crests)
+        addLayerPoints(l, mirrorPts(cx, [
+          [3.45, 1.55], [3.45, 6.15],
+          [1.55, 3.95],
+          [0, 1.25], [0, 6.65],
+        ]));
+      }
+    }
+  } else if (shapeId === 'twin_peaks') {
+    // 24-Layer Towering Twin Sushi Mountains + Woven Valley Bridge (双峰寿司山)
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      const leftC = 1.95;
+      const rightC = 6.85;
+      const pts = [];
+
+      if (l < 8) {
+        pts.push(...gridPts({ cx: leftC + wx * 0.45,  cy: cy + wy * 0.65, cols: 2, rows: 3, stepX: 2.1, stepY: 2.04 }));
+        pts.push(...gridPts({ cx: rightC - wx * 0.45, cy: cy + wy * 0.65, cols: 2, rows: 3, stepX: 2.1, stepY: 2.04 }));
+        if (l % 2 === 0) pts.push([cx, 1.45 + wy * 0.4], [cx, 4.05 + wy * 0.4], [cx, 6.65 + wy * 0.4]);
+      } else if (l < 16) {
+        pts.push(...gridPts({ cx: leftC + wx * 0.6,  cy: cy + wy * 0.75, cols: 2, rows: 2, stepX: 2.14, stepY: 2.14 }));
+        pts.push(...gridPts({ cx: rightC - wx * 0.6, cy: cy + wy * 0.75, cols: 2, rows: 2, stepX: 2.14, stepY: 2.14 }));
+        pts.push([cx, (l % 2 === 0 ? 2.4 : 5.6) + wy * 0.5]);
+      } else if (l < 22) {
+        const yOff = wy * 0.85;
+        pts.push(
+          [leftC + wx * 0.65, cy - 1.55 + yOff], [leftC - wx * 0.55, cy + 1.45 + yOff],
+          [rightC - wx * 0.65, cy - 1.55 + yOff], [rightC + wx * 0.55, cy + 1.45 + yOff],
+          [cx, cy + yOff],
+        );
+      } else if (l === 22) {
+        pts.push(
+          [leftC - 0.5, cy - 1.4], [leftC + 0.5, cy + 1.4],
+          [rightC + 0.5, cy - 1.4], [rightC - 0.5, cy + 1.4],
+          [cx, cy - 2.3], [cx, cy + 2.3],
+        );
+      } else {
+        // Layer 23 Twin Summits + Bridge (8 bright starters!)
+        pts.push(
+          [leftC + 0.25, cy - 2.2], [leftC - 0.35, cy + 0.1], [leftC + 0.25, cy + 2.35],
+          [rightC - 0.25, cy - 2.2], [rightC + 0.35, cy + 0.1], [rightC - 0.25, cy + 2.35],
+          [cx, 1.55], [cx, 6.55],
+        );
+      }
+      addLayerPoints(l, pts);
+    }
+  } else {
+    // 24-Layer Crescent Moon Arch cradling a Towering 24-Layer Sushi Pearl Mound (满月抱珠阵)
+    const arcAngles = [-2.22, -1.62, -1.02, -0.42, 0.18, 0.78, 1.38, 1.98];
+    const px = cx - 0.75;
+    const py = cy + 0.05;
+
+    for (let l = 0; l < NUM_LAYERS; l++) {
+      const [wx, wy] = PEEK_WEAVE[l % PEEK_WEAVE.length];
+      const arcShift = (l % 6) * 0.11 - 0.22;
+      const pts = [];
+
+      if (l < 8) {
+        const rx = 3.92 - (l % 3) * 0.2;
+        const ry = 3.35 - (l % 3) * 0.16;
+        arcAngles.forEach((a, idx) => {
+          if (l % 2 === 1 && (idx === 0 || idx === 7)) return;
+          pts.push([cx + Math.cos(a + arcShift) * rx, cy + Math.sin(a + arcShift) * ry]);
+        });
+        pts.push(...gridPts({ cx: px + wx * 0.6, cy: py + wy * 0.6, cols: 2, rows: 3, stepX: 2.1, stepY: 2.04 }));
+      } else if (l < 16) {
+        const rx = 3.72 - (l % 2) * 0.22;
+        const ry = 3.18 - (l % 2) * 0.18;
+        arcAngles.forEach((a, idx) => {
+          if (idx % 2 === l % 2) {
+            pts.push([cx + Math.cos(a + arcShift) * rx, cy + Math.sin(a + arcShift) * ry]);
+          }
+        });
+        pts.push(...gridPts({ cx: px + wx * 0.72, cy: py + wy * 0.72, cols: 2, rows: 2, stepX: 2.12, stepY: 2.08 }));
+      } else if (l < 22) {
+        const rx = 3.65;
+        const ry = 3.12;
+        arcAngles.forEach((a, idx) => {
+          if (idx === 1 || idx === 4 || idx === 6) {
+            pts.push([cx + Math.cos(a + arcShift) * rx, cy + Math.sin(a + arcShift) * ry]);
+          }
+        });
+        pts.push(...gridPts({ cx: px + wx * 0.78, cy: py + wy * 0.78, cols: 2, rows: 2, stepX: 2.15, stepY: 2.12 }));
+      } else if (l === 22) {
+        pts.push(
+          ...gridPts({ cx: px - 0.35, cy: py + 0.3, cols: 2, rows: 2, stepX: 2.18, stepY: 2.15 }),
+          [cx + 3.45, cy - 1.3],
+          [cx + 3.45, cy + 1.3],
+        );
+      } else {
+        // Layer 23 Crescent & Pearl Crown (8 bright starters!)
+        pts.push(
+          ...gridPts({ cx: px + 0.18, cy: py - 0.15, cols: 2, rows: 2, stepX: 2.26, stepY: 2.2 }),
+          [cx + 3.48, cy - 1.75],
+          [cx + 3.48, cy + 1.75],
+          [cx + 0.95, cy - 3.2],
+          [cx + 0.95, cy + 3.2],
+        );
+      }
+
+      addLayerPoints(l, pts);
+    }
+  }
+
+  return slots;
+}
+
+/**
+ * Generates Stage 2 (24-Layer Towering Peek-a-Boo Sushi Stack + Rolling Conveyor Belt):
+ * - ~170–215 plates across 24 distinct woven layers in upper permanent stack
+ * - 30 rolling sushi plates on the lower conveyor belt
+ * - 3 Golden Crown Wild Sushi (2 tucked inside the 24-layer stack + 1 gliding on the belt)
+ * Returns { tiles, shape } as expected by game.js!
+ */
+function generateStage2(forcedShapeId = null) {
+  const shape = forcedShapeId
+    ? (STAGE2_SHAPES.find(s => s.id === forcedShapeId) || STAGE2_SHAPES[0])
+    : pickRandomShape();
+
+  const mainSlotsRaw = buildStage2MainSlots(shape.id);
+
+  // Trim bottom-most excess so normal main count is a clean multiple of 3 (keeps top crown intact!)
+  const normalMainCount = Math.floor((mainSlotsRaw.length - 2) / 3) * 3;
+  const excess = mainSlotsRaw.length - (normalMainCount + 2);
+  const mainSlots = mainSlotsRaw.slice(excess);
+
+  const normalBeltCount = 27; // 27 normal + 1 wild = 28 belt plates!
+  const exactTotalNormal = normalMainCount + normalBeltCount;
+  const triplets = exactTotalNormal / 3;
+  const typeIds = TILE_TYPES.map(t => t.id);
+
+  let normalPool = [];
+  for (let i = 0; i < triplets; i++) {
+    const type = typeIds[i % typeIds.length];
+    normalPool.push(type, type, type);
+  }
+  normalPool = shuffle(normalPool);
+
+  const mainTypes = normalPool.slice(0, normalMainCount);
+  const beltTypes = normalPool.slice(normalMainCount);
+
+  // Tuck 2 Golden Crown Wild Sushi inside mid/upper layers of the 24-layer stack
+  for (let w = 0; w < 2; w++) {
+    const pos = Math.floor(mainTypes.length * (0.38 + w * 0.34));
+    mainTypes.splice(pos, 0, WILD_TYPE_ID);
+  }
+  // Place 1 Golden Crown Wild Sushi gliding on the belt
+  const beltWildPos = Math.floor(beltTypes.length * 0.45);
+  beltTypes.splice(beltWildPos, 0, WILD_TYPE_ID);
+
+  const tiles = [];
+
+  mainSlots.forEach((pos, idx) => {
+    tiles.push({
+      id: `t2_m_${idx}`,
+      type: mainTypes[idx],
+      gx: pos.gx,
+      gy: pos.gy,
+      layer: pos.layer,
+      rot: 0,
+      deck: 'main',
+      status: 'board',
+    });
+  });
+
+  beltTypes.forEach((type, idx) => {
+    tiles.push({
+      id: `t2_b_${idx}`,
+      type,
+      gx: 0,
+      gy: 0,
+      layer: 0,
+      rot: 0,
+      deck: 'belt',
+      status: 'belt',
+    });
+  });
+
+  return { tiles, shape };
+}
+
+
+// --- js/game.js ---
+
+
+
+
+
+const DOCK_CAPACITY = 6;
+const BELT_SPEED_NORMAL = 50; // px/sec smooth kaiten-zushi glide
+const BELT_SPEED_HOVER = 16;  // gentle slow-down when pointer hovers over the belt
+const SERVE_INTERVAL_SEC = 60; // Every 60s chef serves a fresh batch of sushi onto the conveyor belt!
+const MAX_BELT_PLATES = 54;
+
+// ================= CHINESE COPY (Dev Phase — Localize to JP Later) =================
+const TEXT = {
+  stage1Badge: '第1关',
+  stage1Shape: '开店热身',
+  stage2Badge: '第2关',
+  praise: ['漂亮！', '绝了！', '好顺手！', '神操作！', '大将风范！'],
+  toastNoWildSpace: '寿司盘已满，无法放入万能卡',
+  toastNoUndo: '没有可撤回的寿司',
+  toastNoBoard: '场上没有可洗的寿司了',
+  toastAlreadyRecharged: '这张道具卡本局已经补给过了',
+  toastRecharged: '🎋 抽到大吉！道具卡 +1！',
+  toastRevived: '🔥 原地复活！已退回 3 盘到滚动带！',
+  toastWildUsed: '✨ 万能寿司驾到！',
+};
+
+// ================= PERSISTENT STORAGE =================
+const STORAGE_KEY = 'sushichan_match_save_v1';
+
+function loadSave() {
+  let parsed = null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) parsed = JSON.parse(raw);
+  } catch (_) {}
+
+  const base = {
+    profile: {
+      name: '小寿司',
+      avatar: '🍣',
+    },
+    stats: {
+      highScore: 0,
+      totalRuns: 0,
+      totalMatches: 0,
+      stage1Clears: 0,
+      stage2Clears: 0,
+      speedClears: 0,
+      bestCombo: 0,
+      revivesUsed: 0,
+      omikujiUsed: 0,
+    },
+    dailyMedals: {}, // { '2026-12-17': { tier: 'silver'|'gold', earnedAt: ts } }
+    unseenDaily: false,
+  };
+
+  if (!parsed) return base;
+  return {
+    ...base,
+    ...parsed,
+    profile: { ...base.profile, ...(parsed.profile || {}) },
+    stats: { ...base.stats, ...(parsed.stats || {}) },
+    dailyMedals: parsed.dailyMedals || {},
+    unseenDaily: Boolean(parsed.unseenDaily),
+  };
+}
+
+function writeSave() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+  } catch (_) {}
+}
+
+const save = loadSave();
+
+// ================= GAME STATE =================
+const state = {
+  stage: 1,
+  shape: getTodayShape(),
+  runScore: 0,
+  tiles: [],
+  dock: [], // ordered array of tile IDs in the 6-slot tray
+  matchingIds: new Set(),
+  history: [], // undo stack: { tileId, from: 'board' | 'belt' }
+  items: { undo: 1, shuffle: 1, wild: 1 },
+  itemRecharged: { undo: false, shuffle: false, wild: false },
+  reviveUsed: false,
+  pendingOmikujiItem: null,
+  combo: 0,
+  maxCombo: 0,
+  lastMatchTime: 0,
+  startTime: 0,
+  gameOver: false,
+  boardDomMap: new Map(),
+  beltDomMap: new Map(), // tileId -> { el, pos }
+  inFlightIds: new Set(),
+  beltHovering: false,
+  beltSlatsOffset: 0,
+  beltRafId: null,
+  beltLastTs: 0,
+  plateSizePx: 68,
+  serveTimerSec: SERVE_INTERVAL_SEC,
+  serveWaveCount: 0,
+  lastRenderedServeSec: SERVE_INTERVAL_SEC,
+};
+
+// ================= DOM REFERENCES =================
+const $ = (id) => document.getElementById(id);
+
+const els = {
+  viewHome: $('view-home'),
+  viewGame: $('view-game'),
+  heroMascot: $('hero-mascot'),
+  homeBestScore: $('home-best-score'),
+  homePlayerRank: $('home-player-rank'),
+  homeCollectionCount: $('home-collection-count'),
+  homeCollectionNew: $('home-collection-new'),
+  medalBanner: $('medal-banner'),
+  medalBannerIcon: $('medal-banner-icon'),
+  medalBannerTitle: $('medal-banner-title'),
+  medalBannerRarity: $('medal-banner-rarity'),
+  hudStageBadge: $('hud-stage-badge'),
+  hudServePill: $('hud-serve-pill'),
+  hudServeTimer: $('hud-serve-timer'),
+  hudScore: $('hud-score'),
+  hudRemain: $('hud-remain'),
+  tickerText: $('ticker-text'),
+  board: $('board'),
+  fxLayer: $('fx-layer'),
+  conveyorTrack: $('conveyor-track'),
+  conveyorSlats: $('conveyor-slats'),
+  conveyorItems: $('conveyor-items'),
+  dock: $('dock'),
+  dockWrapper: document.querySelector('.dock-wrapper'),
+  badgeUndo: $('badge-undo'),
+  badgeShuffle: $('badge-shuffle'),
+  badgeWild: $('badge-wild'),
+  btnUndo: $('btn-item-undo'),
+  btnShuffle: $('btn-item-shuffle'),
+  btnWild: $('btn-item-wild'),
+  toast: $('toast'),
+};
+
+// ================= SAKURA AMBIENT BACKGROUND =================
+function initSakuraPetals() {
+  const container = $('sakura-bg');
+  for (let i = 0; i < 16; i++) {
+    const petal = document.createElement('div');
+    petal.className = 'sakura-petal';
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDuration = `${8 + Math.random() * 8}s`;
+    petal.style.animationDelay = `${-Math.random() * 14}s`;
+    petal.style.transform = `scale(${0.7 + Math.random() * 0.7})`;
+    container.appendChild(petal);
+  }
+}
+
+// ================= TOAST & MODALS =================
+let toastTimer = null;
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2100);
+}
+
+function openModal(id) {
+  $(id)?.classList.add('open');
+}
+function closeModal(id) {
+  $(id)?.classList.remove('open');
+}
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay.open').forEach(el => el.classList.remove('open'));
+}
+
+// ================= MEDAL BANNER QUEUE & CHECKER =================
+const medalBannerQueue = [];
+let medalBannerBusy = false;
+
+function enqueueMedalBanner(icon, title, rarityLabel) {
+  medalBannerQueue.push({ icon, title, rarityLabel });
+  if (!medalBannerBusy) flushMedalBannerQueue();
+}
+
+function flushMedalBannerQueue() {
+  if (medalBannerQueue.length === 0) {
+    medalBannerBusy = false;
+    return;
+  }
+  medalBannerBusy = true;
+  const item = medalBannerQueue.shift();
+  els.medalBannerIcon.textContent = item.icon;
+  els.medalBannerTitle.textContent = item.title;
+  els.medalBannerRarity.textContent = item.rarityLabel;
+  els.medalBanner.classList.add('show');
+
+  setTimeout(() => {
+    els.medalBanner.classList.remove('show');
+    setTimeout(() => flushMedalBannerQueue(), 340);
+  }, 2400);
+}
+
+function awardTodayMedal(tier) {
+  const { year, month, day, key } = getTodayParts();
+  const existing = save.dailyMedals[key];
+  const rankVal = (t) => (t === 'gold' ? 2 : (t === 'silver' ? 1 : 0));
+  if (rankVal(tier) <= rankVal(existing?.tier)) return;
+
+  save.dailyMedals[key] = { tier, earnedAt: Date.now() };
+  save.unseenDaily = true;
+  writeSave();
+  updateHomeUI();
+
+  const meta = getDailyMedalMeta(year, month, day);
+  const label = tier === 'gold' ? '金章' : '银章';
+  const icon = tier === 'gold' ? '👑' : '🏅';
+  enqueueMedalBanner(icon, meta.title, label);
+}
+
+// ================= PERSONAL SCORE & RIVAL CHASE =================
+function addRunScore(points) {
+  state.runScore += points;
+  if (state.runScore > (save.stats.highScore || 0)) {
+    save.stats.highScore = state.runScore;
+  }
+  updateRivalTicker();
+}
+
+function updateRivalTicker() {
+  const { rank, above } = buildPersonalRanking(save.profile, save.stats);
+  if (above) {
+    const gap = Math.max(1, above.score - Math.max(state.runScore, save.stats.highScore));
+    els.tickerText.textContent = `🔥 当前第${rank}名！再得 ${gap.toLocaleString()} 分就能超越「${above.name}」！`;
+  } else {
+    els.tickerText.textContent = `👑 个人榜第 1 名领跑中！最高分 ${save.stats.highScore.toLocaleString()} 分`;
+  }
+}
+
+// ================= HOME UI =================
+function updateHomeUI() {
+  const { rank } = buildPersonalRanking(save.profile, save.stats);
+
+  els.heroMascot.innerHTML = getTileType(WILD_TYPE_ID).svg;
+  els.homeBestScore.textContent = `最高分 ${(save.stats.highScore || 0).toLocaleString()} 分`;
+  els.homePlayerRank.textContent = `第${rank}名`;
+
+  const monthStats = getMonthCollectionStats(save.dailyMedals);
+  els.homeCollectionCount.textContent = `${monthStats.earned}/${monthStats.daysTotal}`;
+  els.homeCollectionNew.classList.toggle('show', Boolean(save.unseenDaily));
+}
+
+// ================= PERSONAL RANKING MODAL =================
+function renderRankingModal() {
+  const { list, rank, totalPlayers, me, above } = buildPersonalRanking(save.profile, save.stats);
+  const topScore = Math.max(1, list[0].score);
+
+  const gapText = above
+    ? `🔥 再得 ${(above.score - me.score + 1).toLocaleString()} 分就能超越「${above.name}」（第${rank - 1}名）！`
+    : `👑 你目前高居个人榜第 1 名！继续刷新纪录吧！`;
+
+  $('rank-my-summary').innerHTML = `
+    <div>${me.avatar} <strong>${me.name}（我）</strong> — 第${rank}名 / ${totalPlayers}人</div>
+    <div>✨ 最高分：${me.score.toLocaleString()} 分（通关 ${me.clears} 次・最高 ${me.bestCombo} 连消）</div>
+    <div class="rank-gap-hint">${gapText}</div>
+  `;
+
+  const order = [
+    { item: list[1], crown: '🥈 第2名', cls: '' },
+    { item: list[0], crown: '👑 第1名', cls: 'first' },
+    { item: list[2], crown: '🥉 第3名', cls: '' },
+  ];
+  $('rank-podium').innerHTML = order.map(({ item, crown, cls }) => `
+    <div class="podium-col ${cls} ${item.isMe ? 'is-mine' : ''}">
+      <div class="podium-crown">${crown}</div>
+      <div style="font-size:22px">${item.avatar}</div>
+      <div class="podium-name">${item.name}</div>
+      <div class="podium-count">${item.score.toLocaleString()} 分</div>
+    </div>
+  `).join('');
+
+  const medals = ['🥇', '🥈', '🥉'];
+  $('rank-list').innerHTML = list.map((p, idx) => {
+    const pct = Math.max(6, Math.round((p.score / topScore) * 100));
+    return `
+      <div class="rank-row ${p.isMe ? 'is-mine' : ''}">
+        <div class="rank-num ${idx < 3 ? 'top3' : ''}">${idx < 3 ? medals[idx] : idx + 1}</div>
+        <div class="rank-pref-icon">${p.avatar}</div>
+        <div class="rank-info">
+          <div class="rank-pref-name">
+            <span>${p.name}${p.isMe ? '（我）' : ''}</span>
+            <span style="font-size:10px;color:#8a6a4a;font-weight:700">通关${p.clears}次</span>
+          </div>
+          <div class="rank-bar-bg">
+            <div class="rank-bar-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <div class="rank-score">${p.score.toLocaleString()} 分</div>
+      </div>
+    `;
+  }).join('');
+
+  setTimeout(() => {
+    const myRow = $('rank-list').querySelector('.is-mine');
+    if (myRow && rank > 5) {
+      myRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 150);
+}
+
+// ================= DAILY MEDAL COLLECTION MODAL (当日勋章簿) =================
+function renderCollectionModal() {
+  const { year, month, day: todayDay, key: todayKey } = getTodayParts();
+  const monthStats = getMonthCollectionStats(save.dailyMedals);
+  const todayMeta = getDailyMedalMeta(year, month, todayDay);
+  const todayRec = save.dailyMedals[todayKey];
+  const todayTier = todayRec?.tier || null;
+
+  $('collection-modal-title').textContent = `🏅 ${year}年${month}月 每日勋章`;
+
+  const statusText = todayTier === 'gold'
+    ? '<span class="today-status-badge gold">👑 今日金章已获</span>'
+    : (todayTier === 'silver'
+        ? '<span class="today-status-badge silver">🥈 今日银章 · 通关第2关升金</span>'
+        : '<span class="today-status-badge none">待解锁 · 过第1关得银 / 第2关得金</span>');
+
+  $('today-medal-hero').innerHTML = `
+    ${buildDailyMedalHtml(todayMeta, todayTier)}
+    <div class="today-medal-hero-info">
+      <div class="today-medal-date">📅 今日限定 · ${todayMeta.dateFull}</div>
+      <div class="today-medal-name">${todayMeta.tile.name}章</div>
+      <div class="today-medal-status">${statusText}</div>
+      <div class="today-medal-stats">本月已收 ${monthStats.earned}/${monthStats.daysTotal} 枚（金章 ${monthStats.goldCount}）· 连续 ${monthStats.streak} 天</div>
+    </div>
+  `;
+
+  const daysTotal = getDaysInMonth(year, month);
+  const gridEl = $('daily-calendar-grid');
+  const cells = [];
+  for (let d = 1; d <= daysTotal; d++) {
+    const k = formatDateKey(year, month, d);
+    const meta = getDailyMedalMeta(year, month, d);
+    const rec = save.dailyMedals[k];
+    const tier = rec?.tier || null;
+    const isToday = d === todayDay;
+    const isFuture = d > todayDay;
+    const cellCls = [
+      'daily-cell',
+      isToday ? 'is-today' : '',
+      isFuture ? 'is-future' : '',
+      tier === 'gold' ? 'has-gold' : (tier === 'silver' ? 'has-silver' : ''),
+    ].filter(Boolean).join(' ');
+
+    cells.push(`
+      <div class="${cellCls}">
+        ${isToday ? '<span class="daily-today-dot">今日</span>' : ''}
+        ${buildDailyMedalHtml(meta, tier)}
+        <div class="daily-cell-day">${month}/${d}</div>
+      </div>
+    `);
+  }
+  gridEl.innerHTML = cells.join('');
+
+  if (save.unseenDaily) {
+    save.unseenDaily = false;
+    writeSave();
+    updateHomeUI();
+  }
+
+  setTimeout(() => {
+    const todayCell = gridEl.querySelector('.is-today');
+    if (todayCell) todayCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 120);
+}
+
+// ================= UNIFIED SUSHI PLATE SIZE SYNC =================
+function syncUnifiedPlateSize() {
+  if (!els.viewGame.classList.contains('active')) return;
+  const boardW = els.board.clientWidth;
+  const dockWrapW = els.dockWrapper.clientWidth;
+  if (!boardW || !dockWrapW) return;
+
+  // Exact tile size matching #board (2 / 12.6 of boardW), capped safely so 6 plates always fit inside dock!
+  const fromBoard = (boardW * 2) / BOARD_UNITS_W;
+  const maxFromDock = (dockWrapW - 14 - 5 * 6 - 6) / DOCK_CAPACITY;
+  const size = Math.max(44, Math.floor(Math.min(fromBoard, maxFromDock)));
+
+  if (size !== state.plateSizePx) {
+    state.plateSizePx = size;
+    els.viewGame.style.setProperty('--plate-size', `${size}px`);
+    // Re-space belt items proportionally so plates never overlap after resize
+    const spacing = getBeltSpacing();
+    let idx = 0;
+    for (const entry of state.beltDomMap.values()) {
+      entry.pos = 24 + idx * spacing;
+      entry.el.style.transform = `translate3d(${entry.pos}px, 0, 0)`;
+      idx++;
+    }
+    syncBoardStates();
+  }
+}
+
+function getBeltSpacing() {
+  return Math.round(state.plateSizePx * 1.24);
+}
+
+// ================= LIVE CONVEYOR BELT ENGINE =================
+function getBeltLoopLength() {
+  const trackW = els.conveyorTrack ? (els.conveyorTrack.clientWidth || 500) : 500;
+  const count = state.beltDomMap.size;
+  return Math.max(trackW + state.plateSizePx + 24, count * getBeltSpacing());
+}
+
+function createBeltPlateElement(tile) {
+  const typeInfo = getTileType(tile.type);
+  const el = document.createElement('div');
+  el.className = `belt-plate${isWildType(tile.type) ? ' is-wild' : ''}`;
+  el.dataset.id = tile.id;
+  el.innerHTML = `<div class="tile-inner">${typeInfo.svg}</div>`;
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleBeltTileClick(tile.id, el);
+  });
+  return el;
+}
+
+function rebuildBeltDom() {
+  els.conveyorItems.innerHTML = '';
+  state.beltDomMap.clear();
+  const beltTiles = state.tiles.filter(t => t.status === 'belt');
+  const frag = document.createDocumentFragment();
+
+  const spacing = getBeltSpacing();
+  beltTiles.forEach((tile, idx) => {
+    const el = createBeltPlateElement(tile);
+    const pos = 24 + idx * spacing;
+    el.style.transform = `translate3d(${pos}px, 0, 0)`;
+    state.beltDomMap.set(tile.id, { el, pos });
+    frag.appendChild(el);
+  });
+
+  els.conveyorItems.appendChild(frag);
+  updateBeltCountUI();
+}
+
+function addTileToBeltDom(tile, isNewlyServed = false) {
+  if (state.beltDomMap.has(tile.id)) return;
+  const trackW = els.conveyorTrack ? (els.conveyorTrack.clientWidth || 500) : 500;
+  const spacing = getBeltSpacing();
+  let pos = trackW - state.plateSizePx;
+  const loopLen = Math.max(trackW + state.plateSizePx + 24, (state.beltDomMap.size + 1) * spacing);
+  const occupied = Array.from(state.beltDomMap.values()).map(v => v.pos);
+  for (let tries = 0; tries < 48; tries++) {
+    const candidate = (pos + tries * spacing) % loopLen;
+    const tooClose = occupied.some(p => {
+      const d = Math.abs(p - candidate);
+      return Math.min(d, loopLen - d) < spacing * 0.72;
+    });
+    if (!tooClose) {
+      pos = candidate;
+      break;
+    }
+  }
+  const el = createBeltPlateElement(tile);
+  if (isNewlyServed) {
+    el.classList.add('newly-served');
+    el.addEventListener('animationend', () => el.classList.remove('newly-served'), { once: true });
+  }
+  el.style.transform = `translate3d(${pos}px, 0, 0)`;
+  els.conveyorItems.appendChild(el);
+  state.beltDomMap.set(tile.id, { el, pos });
+  updateBeltCountUI();
+}
+
+function removeTileFromBeltDom(tileId) {
+  const entry = state.beltDomMap.get(tileId);
+  if (entry) {
+    entry.el.remove();
+    state.beltDomMap.delete(tileId);
+  }
+  updateBeltCountUI();
+}
+
+function updateBeltCountUI() {
+  // Clean visual conveyor belt — no redundant status text labels
+}
+
+function isAnyModalOpen() {
+  return Boolean(document.querySelector('.modal-overlay.open'));
+}
+
+function updateServeTimerUI(force = false) {
+  const sec = Math.max(0, Math.ceil(state.serveTimerSec));
+  if (!force && sec === state.lastRenderedServeSec) return;
+  state.lastRenderedServeSec = sec;
+  if (els.hudServeTimer) {
+    els.hudServeTimer.textContent = `${sec}s`;
+  }
+  if (els.hudServePill) {
+    els.hudServePill.classList.toggle('urgent', sec > 0 && sec <= 10);
+  }
+}
+
+/**
+ * Every 60 seconds, the chef serves a fresh batch of sushi/desserts onto the rolling belt!
+ * Always adds exact complete triplets (+3 on Stage 1, +6 on Stage 2) so the board stays 100% solvable.
+ */
+function serveFreshSushiWave() {
+  if (state.gameOver) return;
+  const activeBeltCount = state.beltDomMap.size;
+  if (activeBeltCount >= MAX_BELT_PLATES) {
+    showToast('🍣 滚动带已满，快清几盘再上新！');
+    return;
+  }
+
+  state.serveWaveCount++;
+  const tripletCount = state.stage === 1 ? 1 : 2;
+  const stage1Types = ['maguro', 'daigaku_imo', 'kappa_maki'];
+  const allTypeIds = state.stage === 1 ? stage1Types : TILE_TYPES.map(t => t.id);
+
+  // Pick smartly: prioritize 1 type currently sitting in the dock or remaining on board (creates thrilling rescue plays!)
+  const chosenTypes = [];
+  const dockTypes = state.dock
+    .map(id => getTileById(id))
+    .filter(t => t && !isWildType(t.type))
+    .map(t => t.type);
+  const activeTypes = state.tiles
+    .filter(t => (t.status === 'board' || t.status === 'belt') && !isWildType(t.type))
+    .map(t => t.type);
+
+  const preferredPool = dockTypes.length > 0 ? dockTypes : activeTypes;
+  if (preferredPool.length > 0) {
+    chosenTypes.push(preferredPool[Math.floor(Math.random() * preferredPool.length)]);
+  }
+  while (chosenTypes.length < tripletCount) {
+    const candidates = allTypeIds.filter(id => !chosenTypes.includes(id));
+    const pool = candidates.length > 0 ? candidates : allTypeIds;
+    chosenTypes.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  const batch = [];
+  chosenTypes.forEach(type => batch.push(type, type, type));
+  // Lightly shuffle so the 2 triplets interleave nicely on the conveyor belt
+  for (let i = batch.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [batch[i], batch[j]] = [batch[j], batch[i]];
+  }
+
+  const stamp = Date.now();
+  batch.forEach((type, idx) => {
+    const tile = {
+      id: `serve_w${state.serveWaveCount}_${idx}_${stamp}`,
+      type,
+      gx: 0,
+      gy: 0,
+      layer: 0,
+      rot: 0,
+      deck: 'belt',
+      status: 'belt',
+    };
+    state.tiles.push(tile);
+    addTileToBeltDom(tile, true);
+  });
+
+  sound.playItem();
+  updateGameHUD();
+  if (els.hudServePill) {
+    els.hudServePill.classList.remove('just-served');
+    void els.hudServePill.offsetWidth;
+    els.hudServePill.classList.add('just-served');
+  }
+  showToast(`🍣 新鲜出炉！+${batch.length} 盘上滚动带！`);
+}
+
+function startBeltLoop() {
+  if (state.beltRafId) cancelAnimationFrame(state.beltRafId);
+  state.beltLastTs = performance.now();
+
+  const tick = (now) => {
+    const dt = Math.min(0.05, Math.max(0, (now - state.beltLastTs) / 1000));
+    state.beltLastTs = now;
+
+    const isGameActive = els.viewGame.classList.contains('active') && !state.gameOver;
+    const modalOpen = isAnyModalOpen();
+
+    if (isGameActive && !modalOpen) {
+      state.serveTimerSec -= dt;
+      if (state.serveTimerSec <= 0) {
+        state.serveTimerSec = SERVE_INTERVAL_SEC;
+        serveFreshSushiWave();
+      }
+      updateServeTimerUI(false);
+    }
+
+    if (isGameActive && state.beltDomMap.size > 0) {
+      const speed = state.beltHovering ? BELT_SPEED_HOVER : BELT_SPEED_NORMAL;
+      const movePx = speed * dt;
+      const loopLen = getBeltLoopLength();
+
+      state.beltSlatsOffset = (state.beltSlatsOffset - movePx) % 32;
+      els.conveyorSlats.style.backgroundPositionX = `${state.beltSlatsOffset}px`;
+
+      for (const entry of state.beltDomMap.values()) {
+        entry.pos -= movePx;
+        if (entry.pos < -(state.plateSizePx + 14)) {
+          entry.pos += loopLen;
+        }
+        entry.el.style.transform = `translate3d(${entry.pos.toFixed(1)}px, 0, 0)`;
+      }
+    }
+
+    state.beltRafId = requestAnimationFrame(tick);
+  };
+
+  state.beltRafId = requestAnimationFrame(tick);
+}
+
+// ================= CORE GAMEPLAY LOGIC =================
+function switchView(viewName) {
+  els.viewHome.classList.toggle('active', viewName === 'home');
+  els.viewGame.classList.toggle('active', viewName === 'game');
+}
+
+function startRun(stageNum = 1, keepScore = false) {
+  closeAllModals();
+  state.stage = stageNum;
+  if (!keepScore) {
+    state.runScore = 0;
+    state.maxCombo = 0;
+  }
+  state.dock = [];
+  state.matchingIds.clear();
+  state.history = [];
+  state.combo = 0;
+  state.lastMatchTime = 0;
+  state.gameOver = false;
+  state.startTime = Date.now();
+  state.serveTimerSec = SERVE_INTERVAL_SEC;
+  state.serveWaveCount = 0;
+  updateServeTimerUI(true);
+
+  if (stageNum === 1) {
+    save.stats.totalRuns = (save.stats.totalRuns || 0) + 1;
+    writeSave();
+
+    state.items = { undo: 1, shuffle: 1, wild: 1 };
+    state.itemRecharged = { undo: false, shuffle: false, wild: false };
+    state.reviveUsed = false;
+    state.tiles = generateStage1();
+  } else {
+    state.items = { undo: 1, shuffle: 1, wild: 1 };
+    state.itemRecharged = { undo: false, shuffle: false, wild: false };
+    state.reviveUsed = false;
+    const gen = generateStage2();
+    state.tiles = gen.tiles;
+    state.shape = gen.shape;
+  }
+
+  switchView('game');
+  state.inFlightIds.clear();
+  assignBoardRenderOrder();
+  syncUnifiedPlateSize();
+  updateRivalTicker();
+  renderAll(true);
+  requestAnimationFrame(() => {
+    syncUnifiedPlateSize();
+    syncBoardStates();
+  });
+}
+
+function getTileById(id) {
+  return state.tiles.find(t => t.id === id);
+}
+
+/**
+ * Assigns a strict total paint order (renderOrder) to every board tile
+ * matching its exact z-index & DOM paint order (layer -> gy -> gx -> idx).
+ * Guarantees even same-layer overlapping plates have an unambiguous front/back!
+ */
+function assignBoardRenderOrder() {
+  const boardTiles = state.tiles
+    .filter(t => t.deck === 'main')
+    .sort((a, b) => a.layer - b.layer || a.gy - b.gy || a.gx - b.gx || a.id.localeCompare(b.id));
+  boardTiles.forEach((tile, idx) => {
+    tile.renderOrder = idx + 1;
+  });
+}
+
+function getTileVisualCenterPx(tile, boardW, boardH, platePx) {
+  const cx = (tile.gx / BOARD_UNITS_W) * boardW + platePx / 2;
+  const cy = (tile.gy / BOARD_UNITS_H) * boardH + getTileElevationPx(tile) + platePx / 2;
+  return { cx, cy };
+}
+
+/**
+ * Exact visual pixel-accurate circular occlusion check!
+ * Uses strict `renderOrder` (handles both cross-layer AND same-layer overlaps)
+ * and exact rendered pixel centers (including 3D `--elev` vertical lift).
+ * If ANY plate painted in front overlaps this plate's circle, it is guaranteed blocked!
+ */
+function getTileOcclusionDepth(tile) {
+  if (tile.status !== 'board') return 0;
+
+  const boardW = els.board?.clientWidth || (state.plateSizePx * (BOARD_UNITS_W / 2));
+  const boardH = els.board?.clientHeight || (boardW * (BOARD_UNITS_H / BOARD_UNITS_W));
+  const platePx = state.plateSizePx || ((boardW * 2) / BOARD_UNITS_W);
+  const overlapDistPx = platePx * 0.96;
+
+  const me = getTileVisualCenterPx(tile, boardW, boardH, platePx);
+  let coverCount = 0;
+
+  for (let i = 0; i < state.tiles.length; i++) {
+    const other = state.tiles[i];
+    if (other.status !== 'board' || other.id === tile.id) continue;
+    if ((other.renderOrder || 0) > (tile.renderOrder || 0)) {
+      const o = getTileVisualCenterPx(other, boardW, boardH, platePx);
+      if (Math.hypot(o.cx - me.cx, o.cy - me.cy) < overlapDistPx) {
+        coverCount++;
+        if (coverCount >= 3) return 3;
+      }
+    }
+  }
+  return coverCount;
+}
+
+function isTileBlocked(tile) {
+  return getTileOcclusionDepth(tile) > 0;
+}
+
+function getActiveDockCount() {
+  return state.dock.filter(id => !state.matchingIds.has(id)).length;
+}
+
+function updateGameHUD() {
+  els.hudStageBadge.textContent = state.stage === 1 ? TEXT.stage1Badge : TEXT.stage2Badge;
+
+  els.hudScore.textContent = state.runScore.toLocaleString();
+  const remaining = state.tiles.filter(t => t.status !== 'cleared').length;
+  els.hudRemain.textContent = remaining;
+
+  const updateBadge = (key, btn, badge) => {
+    const count = state.items[key];
+    if (count > 0) {
+      badge.textContent = count;
+      badge.classList.remove('plus');
+      btn.classList.remove('depleted');
+    } else if (!state.itemRecharged[key]) {
+      badge.textContent = '+';
+      badge.classList.add('plus');
+      btn.classList.add('depleted');
+    } else {
+      badge.textContent = '0';
+      badge.classList.remove('plus');
+      btn.classList.add('depleted');
+    }
+  };
+
+  updateBadge('undo', els.btnUndo, els.badgeUndo);
+  updateBadge('shuffle', els.btnShuffle, els.badgeShuffle);
+  updateBadge('wild', els.btnWild, els.badgeWild);
+
+  const activeDock = getActiveDockCount();
+  els.dockWrapper.classList.toggle('danger', activeDock >= DOCK_CAPACITY - 1 && !state.gameOver);
+  updateBeltCountUI();
+}
+
+function renderAll(withDealAnim = false) {
+  rebuildBoardDom(withDealAnim);
+  rebuildBeltDom();
+  renderDock(false);
+  updateGameHUD();
+}
+
+function getTileElevationPx(tile) {
+  if (tile.deck !== 'main') return 0;
+  return -Math.min(30, tile.layer * 1.25);
+}
+
+function createBoardTileElement(tile, dealDelayMs = -1) {
+  const depth = getTileOcclusionDepth(tile);
+  const blocked = depth > 0;
+  const typeInfo = getTileType(tile.type);
+
+  const el = document.createElement('div');
+  el.className = `tile${blocked ? ` blocked depth-${depth}` : ''}${isWildType(tile.type) ? ' is-wild' : ''}${dealDelayMs >= 0 ? ' deal-in' : ''}`;
+  el.dataset.id = tile.id;
+  el.style.left = `${(tile.gx / BOARD_UNITS_W) * 100}%`;
+  el.style.top = `${(tile.gy / BOARD_UNITS_H) * 100}%`;
+  el.style.zIndex = String(10 + (tile.renderOrder || tile.layer));
+  el.style.setProperty('--rot', `${(tile.rot || 0).toFixed(2)}deg`);
+  el.style.setProperty('--elev', `${getTileElevationPx(tile).toFixed(1)}px`);
+  if (dealDelayMs >= 0) {
+    el.style.animationDelay = `${dealDelayMs}ms`;
+    el.addEventListener('animationend', () => el.classList.remove('deal-in'), { once: true });
+  }
+
+  el.innerHTML = `<div class="tile-inner" style="background:${typeInfo.bg}">${typeInfo.svg}</div>`;
+
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    handleTileClick(tile.id, el);
+  });
+  return el;
+}
+
+function rebuildBoardDom(withDealAnim = false) {
+  const boardTiles = state.tiles
+    .filter(t => t.status === 'board')
+    .sort((a, b) => (a.renderOrder || 0) - (b.renderOrder || 0));
+
+  els.board.innerHTML = '';
+  state.boardDomMap.clear();
+  const frag = document.createDocumentFragment();
+
+  boardTiles.forEach((tile, idx) => {
+    const delayMs = withDealAnim ? Math.min(460, tile.layer * 14 + (idx % 8) * 8) : -1;
+    const el = createBoardTileElement(tile, delayMs);
+    state.boardDomMap.set(tile.id, el);
+    frag.appendChild(el);
+  });
+
+  els.board.appendChild(frag);
+}
+
+function syncBoardStates() {
+  for (const tile of state.tiles) {
+    const existingEl = state.boardDomMap.get(tile.id);
+
+    if (tile.status !== 'board') {
+      if (existingEl) {
+        existingEl.remove();
+        state.boardDomMap.delete(tile.id);
+      }
+      continue;
+    }
+
+    if (!existingEl) {
+      const el = createBoardTileElement(tile, 0);
+      state.boardDomMap.set(tile.id, el);
+      els.board.appendChild(el);
+      continue;
+    }
+
+    const wasBlocked = existingEl.classList.contains('blocked');
+    const depth = getTileOcclusionDepth(tile);
+    const nowBlocked = depth > 0;
+
+    existingEl.classList.remove('depth-1', 'depth-2', 'depth-3');
+    existingEl.classList.toggle('blocked', nowBlocked);
+    if (nowBlocked) {
+      existingEl.classList.add(`depth-${depth}`);
+    } else if (wasBlocked) {
+      existingEl.classList.remove('just-unblocked');
+      void existingEl.offsetWidth;
+      existingEl.classList.add('just-unblocked');
+    }
+  }
+}
+
+function renderDock(useFlip = true) {
+  const prevRects = new Map();
+  if (useFlip) {
+    els.dock.querySelectorAll('.dock-tile').forEach(el => {
+      prevRects.set(el.dataset.id, el.getBoundingClientRect());
+    });
+  }
+
+  const slotEls = els.dock.querySelectorAll('.dock-slot');
+  const newEls = [];
+  slotEls.forEach((slotEl, i) => {
+    slotEl.innerHTML = '';
+    const tileId = state.dock[i];
+    if (!tileId) return;
+    const tile = getTileById(tileId);
+    if (!tile) return;
+    const typeInfo = getTileType(tile.type);
+    const isMatching = state.matchingIds.has(tileId);
+    const isInFlight = state.inFlightIds.has(tileId);
+
+    const el = document.createElement('div');
+    el.className = `tile dock-tile${isMatching ? ' matching' : ''}${isInFlight ? ' in-flight' : ''}${isWildType(tile.type) ? ' is-wild' : ''}`;
+    el.dataset.id = tileId;
+    el.innerHTML = `<div class="tile-inner" style="background:${typeInfo.bg}">${typeInfo.svg}</div>`;
+    slotEl.appendChild(el);
+    newEls.push({ id: tileId, el });
+  });
+
+  if (useFlip) {
+    newEls.forEach(({ id, el }) => {
+      const prev = prevRects.get(id);
+      if (!prev) return;
+      const next = el.getBoundingClientRect();
+      const dx = prev.left - next.left;
+      if (Math.abs(dx) > 1 && typeof el.animate === 'function') {
+        el.animate(
+          [
+            { transform: `translateX(${dx}px)` },
+            { transform: 'translateX(0px)' },
+          ],
+          { duration: 240, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)' }
+        );
+      }
+    });
+  }
+}
+
+// ================= FLYING ARC & PARTICLE JUICE =================
+function animateFlyToDock(fromEl, tileId, tileType, startRot, targetSlotIdx) {
+  const slotEls = els.dock.querySelectorAll('.dock-slot');
+  const toEl = slotEls[targetSlotIdx];
+  if (!fromEl || !toEl) return;
+
+  const fromRect = fromEl.getBoundingClientRect();
+  const toRect = toEl.getBoundingClientRect();
+  const typeInfo = getTileType(tileType);
+
+  state.inFlightIds.add(tileId);
+
+  const ghost = document.createElement('div');
+  ghost.className = `tile flying-tile${isWildType(tileType) ? ' is-wild' : ''}`;
+  ghost.style.left = `${fromRect.left}px`;
+  ghost.style.top = `${fromRect.top}px`;
+  ghost.style.width = `${fromRect.width}px`;
+  ghost.style.height = `${fromRect.height}px`;
+  ghost.innerHTML = `<div class="tile-inner" style="background:${typeInfo.bg}">${typeInfo.svg}</div>`;
+  document.body.appendChild(ghost);
+
+  const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+  const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+  const scaleX = toRect.width / fromRect.width;
+  const scaleY = toRect.height / fromRect.height;
+  const midX = dx * 0.48;
+  const midY = Math.min(0, dy) * 0.5 - 42;
+  const tilt = dx >= 0 ? 11 : -11;
+
+  const duration = 220;
+  if (typeof ghost.animate === 'function') {
+    const anim = ghost.animate(
+      [
+        { transform: `translate(0px, 0px) scale(1.06) rotate(${startRot}deg)` },
+        { transform: `translate(${midX}px, ${midY}px) scale(1.18) rotate(${tilt}deg)`, offset: 0.45 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scaleX * 1.12}, ${scaleY * 0.88}) rotate(0deg)`, offset: 0.9 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY}) rotate(0deg)` },
+      ],
+      { duration, easing: 'cubic-bezier(0.22, 0.9, 0.3, 1)', fill: 'forwards' }
+    );
+    anim.onfinish = () => {
+      ghost.remove();
+      state.inFlightIds.delete(tileId);
+      const dockEl = els.dock.querySelector(`.dock-tile[data-id="${tileId}"]`);
+      if (dockEl) {
+        dockEl.classList.remove('in-flight');
+        dockEl.classList.add('just-landed');
+      }
+    };
+  } else {
+    ghost.remove();
+    state.inFlightIds.delete(tileId);
+  }
+}
+
+function spawnMatchParticles(slotIdx, accentColor, combo, gainedPts, customLabel = null) {
+  const slotEls = els.dock.querySelectorAll('.dock-slot');
+  const slotEl = slotEls[slotIdx] || els.dock;
+  const rect = slotEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  const ring = document.createElement('div');
+  ring.className = 'match-ring';
+  ring.style.left = `${cx}px`;
+  ring.style.top = `${cy}px`;
+  ring.style.borderColor = accentColor;
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 480);
+
+  const colors = [accentColor, '#ffd166', '#ff9ebb', '#95e1d3', '#ffffff'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('div');
+    p.className = 'spark-particle';
+    const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+    const dist = 34 + Math.random() * 52;
+    const sz = 7 + Math.random() * 6;
+    p.style.width = `${sz}px`;
+    p.style.height = `${sz}px`;
+    p.style.left = `${cx - sz / 2}px`;
+    p.style.top = `${cy - sz / 2}px`;
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 580);
+  }
+
+  const praises = TEXT.praise;
+  const label = customLabel || (combo >= 2
+    ? `${combo}连消！ +${gainedPts}`
+    : `${praises[0]} +${gainedPts}`);
+  const floatEl = document.createElement('div');
+  floatEl.className = 'combo-float';
+  floatEl.textContent = label;
+  floatEl.style.left = `${cx}px`;
+  floatEl.style.top = `${cy - 22}px`;
+  document.body.appendChild(floatEl);
+  setTimeout(() => floatEl.remove(), 880);
+}
+
+// ================= TILE INTERACTION (PERMANENT ZONE + CONVEYOR BELT) =================
+function handleTileClick(tileId, domEl) {
+  if (state.gameOver) return;
+  const tile = getTileById(tileId);
+  if (!tile || tile.status !== 'board') return;
+
+  if (isTileBlocked(tile)) {
+    sound.playBlocked();
+    domEl.classList.remove('shake');
+    void domEl.offsetWidth;
+    domEl.classList.add('shake');
+    return;
+  }
+
+  if (getActiveDockCount() >= DOCK_CAPACITY) return;
+
+  sound.playTap();
+  tile.status = 'dock';
+  state.history.push({ tileId: tile.id, from: 'board' });
+  const insertIdx = insertIntoDock(tile.id);
+
+  animateFlyToDock(domEl, tile.id, tile.type, 0, insertIdx);
+  syncBoardStates();
+  renderDock(true);
+  updateGameHUD();
+
+  processDockMatches(tile.type);
+}
+
+function handleBeltTileClick(tileId, domEl) {
+  if (state.gameOver) return;
+  const tile = getTileById(tileId);
+  if (!tile || tile.status !== 'belt') return;
+  if (getActiveDockCount() >= DOCK_CAPACITY) return;
+
+  sound.playTap();
+  tile.status = 'dock';
+  state.history.push({ tileId: tile.id, from: 'belt' });
+  const insertIdx = insertIntoDock(tile.id);
+
+  const innerEl = domEl.querySelector('.tile-inner') || domEl;
+  animateFlyToDock(innerEl, tile.id, tile.type, 0, insertIdx);
+  removeTileFromBeltDom(tile.id);
+  renderDock(true);
+  updateGameHUD();
+
+  processDockMatches(tile.type);
+}
+
+function insertIntoDock(tileId) {
+  const tile = getTileById(tileId);
+  if (isWildType(tile.type)) {
+    const counts = {};
+    for (const id of state.dock) {
+      if (state.matchingIds.has(id)) continue;
+      const o = getTileById(id);
+      if (o && !isWildType(o.type)) counts[o.type] = (counts[o.type] || 0) + 1;
+    }
+    const pairType = Object.keys(counts).find(k => counts[k] >= 2);
+    if (pairType) {
+      for (let i = state.dock.length - 1; i >= 0; i--) {
+        const o = getTileById(state.dock[i]);
+        if (o && o.type === pairType && !state.matchingIds.has(o.id)) {
+          state.dock.splice(i + 1, 0, tileId);
+          return i + 1;
+        }
+      }
+    }
+  }
+
+  let insertIdx = state.dock.length;
+  for (let i = state.dock.length - 1; i >= 0; i--) {
+    const otherId = state.dock[i];
+    if (state.matchingIds.has(otherId)) continue;
+    const other = getTileById(otherId);
+    if (other && other.type === tile.type) {
+      insertIdx = i + 1;
+      break;
+    }
+  }
+  state.dock.splice(insertIdx, 0, tileId);
+  return insertIdx;
+}
+
+/**
+ * Pulls 1 hidden matching partner of `normalType` from board or conveyor belt
+ * when a Wild card completes a pair (keeps exact multiple-of-3 parity — zero orphans!).
+ */
+function pullHiddenPartnerForWild(normalType, targetSlotIdx) {
+  const boardCandidates = state.tiles
+    .filter(t => t.status === 'board' && t.type === normalType)
+    .sort((a, b) => a.layer - b.layer);
+
+  let partner = boardCandidates[0] || null;
+  let fromEl = null;
+
+  if (partner) {
+    fromEl = state.boardDomMap.get(partner.id) || null;
+    partner.status = 'cleared';
+  } else {
+    partner = state.tiles.find(t => t.status === 'belt' && t.type === normalType) || null;
+    if (partner) {
+      const entry = state.beltDomMap.get(partner.id);
+      fromEl = entry ? entry.el : null;
+      partner.status = 'cleared';
+      removeTileFromBeltDom(partner.id);
+    }
+  }
+
+  if (partner && fromEl) {
+    animateFlyToDock(fromEl, `ghost_${partner.id}`, partner.type, 0, targetSlotIdx);
+    setTimeout(() => state.inFlightIds.delete(`ghost_${partner.id}`), 240);
+  }
+  if (partner) {
+    syncBoardStates();
+    updateBeltCountUI();
+  }
+}
+
+function processDockMatches(justAddedType) {
+  const activeIds = state.dock.filter(id => !state.matchingIds.has(id));
+  const groups = {};
+  const wildIds = [];
+
+  for (const id of activeIds) {
+    const tObj = getTileById(id);
+    if (!tObj) continue;
+    if (isWildType(tObj.type)) {
+      wildIds.push(id);
+    } else {
+      if (!groups[tObj.type]) groups[tObj.type] = [];
+      groups[tObj.type].push(id);
+    }
+  }
+
+  let matchedTriple = null;
+  let matchedNormalType = null;
+  let isWildMatch = false;
+
+  if (!isWildType(justAddedType) && groups[justAddedType]?.length >= 3) {
+    matchedTriple = groups[justAddedType].slice(0, 3);
+    matchedNormalType = justAddedType;
+  } else {
+    const anyTripleType = Object.keys(groups).find(k => groups[k].length >= 3);
+    if (anyTripleType) {
+      matchedTriple = groups[anyTripleType].slice(0, 3);
+      matchedNormalType = anyTripleType;
+    }
+  }
+
+  if (!matchedTriple && wildIds.length >= 1) {
+    const preferredPair = !isWildType(justAddedType) && groups[justAddedType]?.length >= 2
+      ? justAddedType
+      : Object.keys(groups).find(k => groups[k].length >= 2);
+    if (preferredPair) {
+      matchedTriple = [groups[preferredPair][0], groups[preferredPair][1], wildIds[0]];
+      matchedNormalType = preferredPair;
+      isWildMatch = true;
+    } else if (wildIds.length >= 3) {
+      matchedTriple = wildIds.slice(0, 3);
+      matchedNormalType = WILD_TYPE_ID;
+      isWildMatch = true;
+    }
+  }
+
+  if (matchedTriple) {
+    matchedTriple.forEach(id => state.matchingIds.add(id));
+
+    const now = Date.now();
+    if (now - state.lastMatchTime <= 4500) {
+      state.combo++;
+    } else {
+      state.combo = 1;
+    }
+    state.lastMatchTime = now;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+    const basePts = isWildMatch ? 300 : 100;
+    const gainedPts = basePts + (state.combo - 1) * 50;
+    addRunScore(gainedPts);
+
+    save.stats.totalMatches = (save.stats.totalMatches || 0) + 1;
+    if (state.combo > (save.stats.bestCombo || 0)) {
+      save.stats.bestCombo = state.combo;
+    }
+    writeSave();
+
+    const midSlotIdx = Math.max(0, state.dock.indexOf(matchedTriple[1]));
+    const accent = isWildMatch ? '#ffb703' : getTileType(matchedNormalType).accent;
+    const customLabel = isWildMatch
+      ? (matchedNormalType === WILD_TYPE_ID ? `🌟 三连金箔！+${gainedPts}` : `✨ 金箔万能配对！+${gainedPts}`)
+      : null;
+
+    setTimeout(() => {
+      matchedTriple.forEach(id => state.inFlightIds.delete(id));
+      if (isWildMatch && matchedNormalType && !isWildType(matchedNormalType)) {
+        pullHiddenPartnerForWild(matchedNormalType, midSlotIdx);
+      }
+      renderDock(false);
+      sound.playMatch(isWildMatch ? Math.max(3, state.combo) : state.combo);
+      spawnMatchParticles(midSlotIdx, accent, state.combo, gainedPts, customLabel);
+
+      setTimeout(() => {
+        matchedTriple.forEach(id => {
+          const tileObj = getTileById(id);
+          if (tileObj) tileObj.status = 'cleared';
+          state.matchingIds.delete(id);
+          const idx = state.dock.indexOf(id);
+          if (idx !== -1) state.dock.splice(idx, 1);
+        });
+        renderDock(true);
+        updateGameHUD();
+        checkVictoryOrFail();
+      }, 280);
+    }, 200);
+  } else {
+    const activeCount = getActiveDockCount();
+    if (activeCount === DOCK_CAPACITY - 1) {
+      sound.playWarning();
+    } else if (activeCount >= DOCK_CAPACITY) {
+      setTimeout(() => checkVictoryOrFail(), 250);
+    }
+  }
+}
+
+function checkVictoryOrFail() {
+  if (state.gameOver) return;
+
+  const remainingNormal = state.tiles.filter(t => t.status !== 'cleared' && !isWildType(t.type)).length;
+  if (remainingNormal === 0) {
+    const leftoverWilds = state.tiles.filter(t => t.status !== 'cleared' && isWildType(t.type));
+    if (leftoverWilds.length > 0) {
+      leftoverWilds.forEach(w => {
+        if (w.status === 'belt') removeTileFromBeltDom(w.id);
+        w.status = 'cleared';
+        const dIdx = state.dock.indexOf(w.id);
+        if (dIdx !== -1) state.dock.splice(dIdx, 1);
+      });
+      addRunScore(leftoverWilds.length * 300);
+      syncBoardStates();
+      renderDock(false);
+      updateGameHUD();
+    }
+    state.gameOver = true;
+    sound.playWin();
+    if (state.stage === 1) {
+      showStage1ClearModal();
+    } else {
+      showStage2VictoryModal();
+    }
+    return;
+  }
+
+  if (getActiveDockCount() >= DOCK_CAPACITY && state.matchingIds.size === 0) {
+    state.gameOver = true;
+    sound.playFail();
+    showGameOverModal();
+  }
+}
+
+// ================= POWER-UP CARDS (撤回卡 / 洗牌卡 / 万能卡) =================
+function useItemWild() {
+  if (state.gameOver) return;
+  if (state.items.wild <= 0) {
+    openOmikujiFor('wild');
+    return;
+  }
+
+  if (getActiveDockCount() >= DOCK_CAPACITY) {
+    showToast(TEXT.toastNoWildSpace);
+    return;
+  }
+
+  state.items.wild--;
+  sound.playItem();
+
+  // Summon a gleaming Golden Crown Wild Sushi directly into the 6-slot tray!
+  const wildTile = {
+    id: `wild_card_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+    type: WILD_TYPE_ID,
+    gx: 0,
+    gy: 0,
+    layer: 0,
+    rot: 0,
+    deck: 'wild_card',
+    status: 'dock',
+  };
+  state.tiles.push(wildTile);
+  state.history.push({ tileId: wildTile.id, from: 'wild_card' });
+
+  const insertIdx = insertIntoDock(wildTile.id);
+  animateFlyToDock(els.btnWild, wildTile.id, WILD_TYPE_ID, 0, insertIdx);
+  renderDock(true);
+  updateGameHUD();
+  showToast(TEXT.toastWildUsed);
+
+  processDockMatches(WILD_TYPE_ID);
+}
+
+function useItemUndo() {
+  if (state.gameOver) return;
+  if (state.items.undo <= 0) {
+    openOmikujiFor('undo');
+    return;
+  }
+
+  let moveIdx = -1;
+  for (let i = state.history.length - 1; i >= 0; i--) {
+    const m = state.history[i];
+    if (state.dock.includes(m.tileId) && !state.matchingIds.has(m.tileId)) {
+      moveIdx = i;
+      break;
+    }
+  }
+
+  if (moveIdx === -1) {
+    showToast(TEXT.toastNoUndo);
+    return;
+  }
+
+  state.items.undo--;
+  const [move] = state.history.splice(moveIdx, 1);
+  const dockIdx = state.dock.indexOf(move.tileId);
+  if (dockIdx !== -1) state.dock.splice(dockIdx, 1);
+
+  const tile = getTileById(move.tileId);
+  if (tile) {
+    if (move.from === 'wild_card') {
+      // Return summoned wild card charge cleanly!
+      tile.status = 'cleared';
+      state.items.wild++;
+    } else if (move.from === 'belt') {
+      tile.status = 'belt';
+      addTileToBeltDom(tile);
+    } else {
+      tile.status = 'board';
+    }
+  }
+
+  sound.playItem();
+  syncBoardStates();
+  renderDock(true);
+  updateGameHUD();
+}
+
+function useItemShuffle() {
+  if (state.gameOver) return;
+  if (state.items.shuffle <= 0) {
+    openOmikujiFor('shuffle');
+    return;
+  }
+
+  const shuffleTargets = state.tiles.filter(t => t.status === 'board' || t.status === 'belt');
+  if (shuffleTargets.length < 2) {
+    showToast(TEXT.toastNoBoard);
+    return;
+  }
+
+  state.items.shuffle--;
+  const types = shuffleTargets.map(t => t.type);
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  shuffleTargets.forEach((tile, idx) => {
+    tile.type = types[idx];
+    if (tile.status === 'board') {
+      const el = state.boardDomMap.get(tile.id);
+      if (el) el.classList.toggle('is-wild', isWildType(tile.type));
+    } else if (tile.status === 'belt') {
+      const entry = state.beltDomMap.get(tile.id);
+      if (entry) {
+        const typeInfo = getTileType(tile.type);
+        entry.el.classList.toggle('is-wild', isWildType(tile.type));
+        const inner = entry.el.querySelector('.tile-inner');
+        if (inner) {
+          inner.style.background = typeInfo.bg;
+          inner.innerHTML = typeInfo.svg;
+        }
+      }
+    }
+  });
+
+  sound.playItem();
+
+  const boardRect = els.board.getBoundingClientRect();
+  const cx = boardRect.left + boardRect.width / 2;
+  const cy = boardRect.top + boardRect.height / 2;
+
+  shuffleTargets.filter(t => t.status === 'board').forEach((tile) => {
+    const el = state.boardDomMap.get(tile.id);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dx = (cx - (rect.left + rect.width / 2)) * 0.62;
+    const dy = (cy - (rect.top + rect.height / 2)) * 0.62;
+    const typeInfo = getTileType(tile.type);
+    const elev = getTileElevationPx(tile);
+
+    if (typeof el.animate === 'function') {
+      const animIn = el.animate(
+        [
+          { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
+          { transform: `translate(${dx}px, ${dy + elev}px) rotate(16deg) scale(0.76)` },
+        ],
+        { duration: 190, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }
+      );
+      animIn.onfinish = () => {
+        const inner = el.querySelector('.tile-inner');
+        if (inner) {
+          inner.style.background = typeInfo.bg;
+          inner.innerHTML = typeInfo.svg;
+        }
+        el.animate(
+          [
+            { transform: `translate(${dx}px, ${dy + elev}px) rotate(-12deg) scale(0.76)` },
+            { transform: `translateY(${elev}px) rotate(0deg) scale(1)` },
+          ],
+          { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' }
+        ).onfinish = () => {
+          el.getAnimations().forEach(a => a.cancel());
+        };
+      };
+    } else {
+      const inner = el.querySelector('.tile-inner');
+      if (inner) {
+        inner.style.background = typeInfo.bg;
+        inner.innerHTML = typeInfo.svg;
+      }
+    }
+  });
+
+  updateGameHUD();
+}
+
+function reviveToBelt() {
+  const movable = state.dock.filter(id => !state.matchingIds.has(id)).slice(0, 3);
+  movable.forEach((id) => {
+    const idx = state.dock.indexOf(id);
+    if (idx !== -1) state.dock.splice(idx, 1);
+    const tile = getTileById(id);
+    if (tile) {
+      tile.status = 'belt';
+      tile.plateColor = isWildType(tile.type) ? 2 : (Math.floor(Math.random() * 3));
+      addTileToBeltDom(tile);
+    }
+  });
+  sound.playItem();
+  renderDock(true);
+  updateGameHUD();
+}
+
+function openOmikujiFor(itemKey) {
+  if (state.itemRecharged[itemKey]) {
+    showToast(TEXT.toastAlreadyRecharged);
+    return;
+  }
+  state.pendingOmikujiItem = itemKey;
+  openModal('modal-omikuji');
+}
+
+// ================= RESULT MODALS =================
+function showStage1ClearModal() {
+  addRunScore(500);
+  save.stats.stage1Clears = (save.stats.stage1Clears || 0) + 1;
+  writeSave();
+  awardTodayMedal('silver');
+
+  // Stage 1 clear -> Stage 2 (keep runScore, random fresh layout!)
+  const genPreview = state.shape;
+  $('stage1-clear-desc').innerHTML = `过关奖励 <strong>+500 分</strong>！<br>接下来进入第2关，冲击更高分！`;
+  $('next-stage-name').textContent = '随机和风阵型';
+  openModal('modal-stage1-clear');
+}
+
+function showGameOverModal() {
+  const remaining = state.tiles.filter(t => t.status !== 'cleared').length;
+  const { rank } = buildPersonalRanking(save.profile, save.stats);
+  $('gameover-desc').textContent = `就差最后 ${remaining} 盘寿司！当前个人排名：第 ${rank} 名`;
+
+  $('gameover-stats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">本局得分</div>
+      <div class="stat-val">${state.runScore.toLocaleString()} 分</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">历史最高分</div>
+      <div class="stat-val">${(save.stats.highScore || 0).toLocaleString()} 分</div>
+    </div>
+  `;
+
+  const reviveBtn = $('btn-revive');
+  reviveBtn.disabled = state.reviveUsed;
+  reviveBtn.style.display = state.reviveUsed ? 'none' : 'block';
+  updateHomeUI();
+  openModal('modal-gameover');
+}
+
+function showStage2VictoryModal() {
+  const elapsedSec = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+  const speedBonus = Math.max(0, (300 - elapsedSec) * 10);
+  const unusedItems = state.items.undo + state.items.shuffle + state.items.wild;
+  const itemBonus = unusedItems * 300;
+  const clearBonus = 3000 + speedBonus + itemBonus;
+
+  addRunScore(clearBonus);
+  save.stats.stage2Clears = (save.stats.stage2Clears || 0) + 1;
+  if (elapsedSec <= 180) {
+    save.stats.speedClears = (save.stats.speedClears || 0) + 1;
+  }
+  writeSave();
+  awardTodayMedal('gold');
+
+  const { rank, totalPlayers } = buildPersonalRanking(save.profile, save.stats);
+  const min = Math.floor(elapsedSec / 60);
+  const sec = String(elapsedSec % 60).padStart(2, '0');
+
+  $('victory-score-box').innerHTML = `
+    <div style="font-size:12px;color:#8a6427">本局总分（含通关奖励 +${clearBonus.toLocaleString()}）</div>
+    <div style="font-size:24px;color:#c9202e;margin-top:2px">${state.runScore.toLocaleString()} 分</div>
+  `;
+
+  $('victory-rank-msg').textContent = `个人榜第 ${rank} 名 / ${totalPlayers} 人（历史最高：${save.stats.highScore.toLocaleString()} 分）`;
+
+  $('victory-stats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">通关用时</div>
+      <div class="stat-val">${min}:${sec}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">最高连消</div>
+      <div class="stat-val">${state.maxCombo}</div>
+    </div>
+  `;
+
+  updateHomeUI();
+  openModal('modal-victory');
+}
+
+// ================= EVENT WIRING =================
+function syncAudioButtons() {
+  const icon = sound.soundEnabled ? '🔊' : '🔇';
+  ['btn-sound-home', 'btn-sound-game'].forEach(id => {
+    const b = $(id);
+    if (!b) return;
+    b.textContent = icon;
+    b.classList.toggle('muted', !sound.soundEnabled);
+  });
+}
+
+function bindEvents() {
+  document.addEventListener('pointerdown', () => sound.unlock(), { once: true });
+
+  const toggleSound = () => {
+    sound.toggleSound();
+    syncAudioButtons();
+  };
+  $('btn-sound-home').addEventListener('click', toggleSound);
+  $('btn-sound-game').addEventListener('click', toggleSound);
+
+  // Gentle slow-down when hovering/touching the conveyor belt for comfy tapping
+  els.conveyorTrack.addEventListener('pointerenter', () => { state.beltHovering = true; });
+  els.conveyorTrack.addEventListener('pointerleave', () => { state.beltHovering = false; });
+
+  $('btn-start-game').addEventListener('click', () => {
+    sound.playTap();
+    startRun(1, false);
+  });
+
+  const openRank = () => {
+    sound.playTap();
+    renderRankingModal();
+    openModal('modal-ranking');
+  };
+  $('btn-open-ranking').addEventListener('click', openRank);
+  $('btn-ticker-rank').addEventListener('click', openRank);
+  $('btn-win-ranking').addEventListener('click', () => {
+    closeModal('modal-victory');
+    openRank();
+  });
+
+  $('btn-open-collection').addEventListener('click', () => {
+    sound.playTap();
+    renderCollectionModal();
+    openModal('modal-collection');
+  });
+
+  $('btn-back-home').addEventListener('click', () => {
+    sound.playTap();
+    updateHomeUI();
+    switchView('home');
+  });
+
+  els.btnUndo.addEventListener('click', useItemUndo);
+  els.btnShuffle.addEventListener('click', useItemShuffle);
+  els.btnWild.addEventListener('click', useItemWild);
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sound.playTap();
+      closeModal(btn.getAttribute('data-close'));
+    });
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay && ['modal-ranking', 'modal-collection', 'modal-omikuji'].includes(overlay.id)) {
+        closeModal(overlay.id);
+      }
+    });
+  });
+
+  $('btn-go-stage2').addEventListener('click', () => {
+    sound.playTap();
+    startRun(2, true);
+  });
+
+  $('btn-revive').addEventListener('click', () => {
+    if (state.reviveUsed) return;
+    state.reviveUsed = true;
+    state.gameOver = false;
+    save.stats.revivesUsed = (save.stats.revivesUsed || 0) + 1;
+    writeSave();
+    closeModal('modal-gameover');
+    reviveToBelt();
+    showToast(TEXT.toastRevived);
+  });
+
+  $('btn-retry').addEventListener('click', () => {
+    sound.playTap();
+    if (state.stage === 2) {
+      save.stats.totalRuns = (save.stats.totalRuns || 0) + 1;
+      writeSave();
+    }
+    startRun(state.stage, false);
+  });
+
+  $('btn-fail-home').addEventListener('click', () => {
+    sound.playTap();
+    closeModal('modal-gameover');
+    updateHomeUI();
+    switchView('home');
+  });
+
+  $('btn-play-again').addEventListener('click', () => {
+    sound.playTap();
+    startRun(2, false);
+  });
+
+  $('btn-win-home').addEventListener('click', () => {
+    sound.playTap();
+    closeModal('modal-victory');
+    updateHomeUI();
+    switchView('home');
+  });
+
+  $('btn-draw-omikuji').addEventListener('click', () => {
+    const key = state.pendingOmikujiItem;
+    if (key && !state.itemRecharged[key]) {
+      state.itemRecharged[key] = true;
+      state.items[key] += 1;
+      save.stats.omikujiUsed = (save.stats.omikujiUsed || 0) + 1;
+      writeSave();
+      sound.playWin();
+      showToast(TEXT.toastRecharged);
+      updateGameHUD();
+    }
+    state.pendingOmikujiItem = null;
+    closeModal('modal-omikuji');
+  });
+}
+
+// ================= BOOTSTRAP =================
+function init() {
+  initSakuraPetals();
+  bindEvents();
+  syncAudioButtons();
+  updateHomeUI();
+  startBeltLoop();
+  window.addEventListener('resize', () => syncUnifiedPlateSize());
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
