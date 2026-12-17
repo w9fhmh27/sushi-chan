@@ -51,26 +51,38 @@ class SoundEngine {
     return this.soundEnabled;
   }
 
-  // Woodblock / Hyoshigi tap sound when picking a tile
+  // Crisp porcelain plate clink + warm woodblock pop when picking a sushi plate
   playTap() {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
 
+    // Warm tactile pop body
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(680, now);
-    osc.frequency.exponentialRampToValueAtTime(290, now + 0.055);
-
-    gain.gain.setValueAtTime(0.22, now);
+    osc.frequency.setValueAtTime(760, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.055);
+    gain.gain.setValueAtTime(0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.07);
+
+    // Subtle crisp ceramic clink harmonic
+    const clink = ctx.createOscillator();
+    const clinkGain = ctx.createGain();
+    clink.type = 'sine';
+    clink.frequency.setValueAtTime(2280, now);
+    clink.frequency.exponentialRampToValueAtTime(1640, now + 0.032);
+    clinkGain.gain.setValueAtTime(0.09, now);
+    clinkGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    clink.connect(clinkGain);
+    clinkGain.connect(ctx.destination);
+    clink.start(now);
+    clink.stop(now + 0.045);
   }
 
   // Blocked tile dull thud
@@ -95,33 +107,47 @@ class SoundEngine {
     osc.stop(now + 0.07);
   }
 
-  // Japanese Yo-scale pentatonic chime on 3-match clear (rises with combo!)
+  // Juicy Japanese Yo-scale pentatonic chime + bell shimmer on 3-match clear (climbs with combo!)
   playMatch(combo = 1) {
     if (!this.sfxEnabled) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Japanese Yo pentatonic scale (D5, E5, G5, A5, B5, D6, E6, G6)
-    const scale = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66, 1318.51, 1567.98];
+    const scale = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66, 1318.51, 1567.98, 1760.0];
     const baseIdx = Math.min(combo - 1, scale.length - 3);
     const notes = [scale[baseIdx], scale[baseIdx + 1], scale[baseIdx + 2]];
 
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      const t = now + i * 0.055;
+      osc.type = 'triangle';
+      const t = now + i * 0.048;
       osc.frequency.setValueAtTime(freq, t);
 
       gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(0.2, t + 0.012);
+      gain.gain.linearRampToValueAtTime(0.24, t + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(t);
       osc.stop(t + 0.3);
+
+      // Bright sparkling bell overtone on final note & combo >= 2
+      if (i === 2 || combo >= 2) {
+        const bell = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(freq * 2, t);
+        bGain.gain.setValueAtTime(0.001, t);
+        bGain.gain.linearRampToValueAtTime(0.095, t + 0.008);
+        bGain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        bell.connect(bGain);
+        bGain.connect(ctx.destination);
+        bell.start(t);
+        bell.stop(t + 0.24);
+      }
     });
   }
 

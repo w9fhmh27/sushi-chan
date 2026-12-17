@@ -774,7 +774,10 @@ function updateGameHUD() {
   updateBadge('wild', els.btnWild, els.badgeWild);
 
   const activeDock = getActiveDockCount();
-  els.dockWrapper.classList.toggle('danger', activeDock >= DOCK_CAPACITY - 1 && !state.gameOver);
+  const isDanger = activeDock >= DOCK_CAPACITY - 1 && !state.gameOver;
+  els.dockWrapper.classList.toggle('danger', isDanger);
+  const appEl = $('app');
+  if (appEl) appEl.classList.toggle('danger-vignette', isDanger);
   updateBeltCountUI();
 }
 
@@ -973,6 +976,16 @@ function animateFlyToDock(fromEl, tileId, tileType, startRot, targetSlotIdx) {
   }
 }
 
+function triggerScreenShake(isBig = false) {
+  const appEl = $('app');
+  if (!appEl) return;
+  const cls = isBig ? 'screen-shake-big' : 'screen-shake';
+  appEl.classList.remove('screen-shake', 'screen-shake-big');
+  void appEl.offsetWidth;
+  appEl.classList.add(cls);
+  setTimeout(() => appEl.classList.remove(cls), 340);
+}
+
 function spawnMatchParticles(slotIdx, accentColor, combo, gainedPts, customLabel = null) {
   const slotEls = els.dock.querySelectorAll('.dock-slot');
   const slotEl = slotEls[slotIdx] || els.dock;
@@ -980,6 +993,9 @@ function spawnMatchParticles(slotIdx, accentColor, combo, gainedPts, customLabel
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
 
+  triggerScreenShake(combo >= 2);
+
+  // Double expanding shockwave rings
   const ring = document.createElement('div');
   ring.className = 'match-ring';
   ring.style.left = `${cx}px`;
@@ -988,35 +1004,51 @@ function spawnMatchParticles(slotIdx, accentColor, combo, gainedPts, customLabel
   document.body.appendChild(ring);
   setTimeout(() => ring.remove(), 480);
 
-  const colors = [accentColor, '#ffd166', '#ff9ebb', '#95e1d3', '#ffffff'];
-  for (let i = 0; i < 16; i++) {
+  const ringOuter = document.createElement('div');
+  ringOuter.className = 'match-ring';
+  ringOuter.style.left = `${cx}px`;
+  ringOuter.style.top = `${cy}px`;
+  ringOuter.style.borderColor = '#ffe066';
+  ringOuter.style.animationDelay = '65ms';
+  document.body.appendChild(ringOuter);
+  setTimeout(() => ringOuter.remove(), 540);
+
+  // 22 radial sparkles + spinning golden diamond shards
+  const colors = [accentColor, '#ffe066', '#ff9ebb', '#7be090', '#ffffff', '#ffad42'];
+  const count = combo >= 2 ? 24 : 18;
+  for (let i = 0; i < count; i++) {
     const p = document.createElement('div');
-    p.className = 'spark-particle';
-    const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
-    const dist = 34 + Math.random() * 52;
-    const sz = 7 + Math.random() * 6;
+    p.className = i % 3 === 0 ? 'spark-particle is-star' : 'spark-particle';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.32;
+    const dist = (combo >= 2 ? 48 : 36) + Math.random() * 64;
+    const sz = 7 + Math.random() * 7;
     p.style.width = `${sz}px`;
     p.style.height = `${sz}px`;
     p.style.left = `${cx - sz / 2}px`;
     p.style.top = `${cy - sz / 2}px`;
     p.style.background = colors[i % colors.length];
     p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-    p.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * dist - 22}px`);
     document.body.appendChild(p);
-    setTimeout(() => p.remove(), 580);
+    setTimeout(() => p.remove(), 700);
   }
 
   const praises = TEXT.praise;
-  const label = customLabel || (combo >= 2
-    ? `${combo}连消！ +${gainedPts}`
-    : `${praises[0]} +${gainedPts}`);
+  const praiseWord = praises[Math.min(combo, praises.length - 1)] || praises[0];
+  const label = customLabel || (
+    combo >= 4
+      ? `🔥 FEVER ×${combo}!! +${gainedPts}`
+      : combo >= 2
+        ? `✨ ${combo}连消！ +${gainedPts}`
+        : `${praiseWord} +${gainedPts}`
+  );
   const floatEl = document.createElement('div');
-  floatEl.className = 'combo-float';
+  floatEl.className = `combo-float${combo >= 3 ? ' is-fever' : ''}`;
   floatEl.textContent = label;
   floatEl.style.left = `${cx}px`;
-  floatEl.style.top = `${cy - 22}px`;
+  floatEl.style.top = `${cy - 26}px`;
   document.body.appendChild(floatEl);
-  setTimeout(() => floatEl.remove(), 880);
+  setTimeout(() => floatEl.remove(), 940);
 }
 
 // ================= TILE INTERACTION (PERMANENT ZONE + CONVEYOR BELT) =================
