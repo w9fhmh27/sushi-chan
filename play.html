@@ -2370,7 +2370,7 @@ body::before {
           </div>
           <div class="remain-pill">
             <span>剩余</span>
-            <strong id="hud-remain">15</strong>
+            <strong id="hud-remain">12</strong>
           </div>
           <button id="btn-sound-game" class="icon-btn small" title="声音开关">🔊</button>
         </div>
@@ -3281,29 +3281,28 @@ function addRow(slots, { cx, y, count, stepX = 2.08, layer }) {
 }
 
 /**
- * Generates Stage 1 (Snappy 15-Plate Guaranteed-Win Onboarding Stage!):
- * - Small count: only 15 plates total (9 on upper 2-layer board + 6 on rolling conveyor belt)
- * - Rich variety: 5 distinct high-contrast gourmet items (3 sushi + 2 desserts, 1 triplet each!)
- * - Because 5 types < 6 dock slots, ANY full 6-slot dock is guaranteed by Pigeonhole Principle
- *   to contain a pair — combined with Stage-1 auto-assist in game.js, players are 100% guaranteed
- *   to clear Stage 1 and reach Stage 2 no matter how they click!
+ * Generates Stage 1 (Ultra-Snappy 12-Plate Guaranteed-Win Onboarding Stage!):
+ * - Minimal count: only 12 plates total (8 on upper 2-layer board + 4 on rolling conveyor belt)
+ * - 4 distinct high-contrast gourmet varieties (3 plates each = 4 quick matches!)
+ * - Combined with Stage-1 auto-assist in game.js, players are 100% guaranteed to clear Stage 1
+ *   and smoothly enter Stage 2 under ANY click order!
  */
 function generateStage1() {
   const mainSlots = [];
   const cx = 4.4;
   const cy = 3.95;
 
-  // Layer 0: 5-plate clean base (3 top + 2 bottom, strictly non-overlapping!)
-  addRow(mainSlots, { cx, y: cy - 1.55, count: 3, stepX: 2.2, layer: 0 });
-  addRow(mainSlots, { cx, y: cy + 1.05, count: 2, stepX: 2.3, layer: 0 });
+  // Layer 0: 4-plate clean 2x2 base
+  addRow(mainSlots, { cx: cx - 0.45, y: cy - 1.05, count: 2, stepX: 2.55, layer: 0 });
+  addRow(mainSlots, { cx: cx - 0.45, y: cy + 1.45, count: 2, stepX: 2.55, layer: 0 });
 
-  // Layer 1: 4-plate woven 2x2 sitting cleanly over the seams (~0.95–1.15 unit peek-a-boo!)
-  addRow(mainSlots, { cx, y: cy - 0.6,  count: 2, stepX: 2.35, layer: 1 });
-  addRow(mainSlots, { cx, y: cy + 1.65, count: 2, stepX: 2.6,  layer: 1 });
+  // Layer 1: 4-plate woven 2x2 offset (~1.05 unit Peek-a-Boo, all 4 bright & clickable!)
+  addRow(mainSlots, { cx: cx + 0.45, y: cy - 1.65, count: 2, stepX: 2.55, layer: 1 });
+  addRow(mainSlots, { cx: cx + 0.45, y: cy + 0.85, count: 2, stepX: 2.55, layer: 1 });
 
-  const beltCount = 6;
-  // 5 rich, high-contrast varieties × 3 = 15 plates total!
-  const starterTypes = ['maguro', 'salmon', 'tamago', 'daigaku_imo', 'ichigo_daifuku'];
+  const beltCount = 4;
+  // 4 high-contrast varieties × 3 = 12 plates total!
+  const starterTypes = ['maguro', 'salmon', 'daigaku_imo', 'ichigo_daifuku'];
   let pool = [];
   for (const t of starterTypes) pool.push(t, t, t);
   pool = shuffle(pool);
