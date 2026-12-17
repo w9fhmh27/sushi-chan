@@ -1624,7 +1624,7 @@ function reviveWithCard(cardType) {
 
   renderDock(true);
   updateGameHUD();
-  checkWinOrLose();
+  checkVictoryOrFail();
 }
 
 function openOmikujiFor(itemKey) {

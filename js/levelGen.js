@@ -69,8 +69,12 @@ function addRow(slots, { cx, y, count, stepX = 2.08, layer }) {
 }
 
 /**
- * Generates Stage 1 (Opening Warmup):
- * Tightly woven 12-plate Peek-a-Boo cluster in Permanent Zone + 6 on Conveyor Belt = 18 plates!
+ * Generates Stage 1 (Guaranteed-Win Onboarding Warmup!):
+ * 12 woven plates in Permanent Zone + 6 on Conveyor Belt = 18 plates total.
+ * Uses ONLY 2 high-contrast gourmet types (9 Maguro + 9 Daigaku-imo = 6 triplets).
+ * By the Pigeonhole Principle (max 2+2=4 unmatched < 6 slots), NO MATTER HOW the player
+ * clicks across board, belt, or power-ups, they are 100% mathematically guaranteed to
+ * clear Stage 1 and smoothly enter Stage 2!
  */
 export function generateStage1() {
   const mainSlots = [];
@@ -86,9 +90,11 @@ export function generateStage1() {
   pushSlot(mainSlots, cx, cy - 3.05, 1);
 
   const beltCount = 6;
-  const starterTypes = ['maguro', 'daigaku_imo', 'kappa_maki'];
+  // Exactly 2 distinct high-contrast varieties (3 triplets each = 9 + 9 = 18 plates)
+  // -> Guaranteed 0% failure rate under ANY click order on a 6-slot dock!
+  const starterTypes = ['maguro', 'daigaku_imo'];
   let pool = [];
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     for (const t of starterTypes) pool.push(t, t, t);
   }
   pool = shuffle(pool);
