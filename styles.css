@@ -24,18 +24,18 @@ html, body {
   overflow: hidden;
   font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'PingFang SC', sans-serif;
   color: var(--ink);
-  /* Cozy deep Japanese izakaya / sushi-bar ambient frame */
-  background: radial-gradient(ellipse at 50% 15%, #3a2315 0%, #22130b 58%, #120905 100%);
+  /* Bright, cheerful sunlit comic matcha-meadow backdrop! */
+  background: radial-gradient(ellipse at 50% 15%, #daf5a8 0%, #b5e37e 55%, #90cc5c 100%);
 }
 
-/* Warm overhead paper-lantern ambient glow */
+/* Soft sunny comic polka-sunlight ambience */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 10%, rgba(255, 198, 112, 0.16) 0%, transparent 55%),
-    radial-gradient(circle at 50% 90%, rgba(217, 56, 58, 0.08) 0%, transparent 55%);
+    radial-gradient(circle at 20% 18%, rgba(255, 255, 230, 0.35) 0%, transparent 40%),
+    radial-gradient(circle at 82% 24%, rgba(255, 245, 200, 0.28) 0%, transparent 42%);
   pointer-events: none;
   z-index: 0;
 }
@@ -73,7 +73,7 @@ body::before {
   }
 }
 
-/* Main App Container — Studio-Painted Dark Walnut Kaiten-Zushi Counter Stage! */
+/* Main App Container — Bright Cheerful Japanese Comic Game Stage! */
 .app-shell {
   position: relative;
   z-index: 2;
@@ -84,12 +84,16 @@ body::before {
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(180deg, rgba(22, 12, 7, 0.22) 0%, rgba(28, 16, 9, 0.06) 45%, rgba(16, 9, 5, 0.42) 100%),
-    url('assets/counter_bg.jpg') center top / cover no-repeat;
-  box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(244, 206, 132, 0.28),
-    inset 0 1px 0 rgba(255, 232, 186, 0.22);
+    radial-gradient(circle at 50% 24%, rgba(255, 255, 232, 0.42) 0%, transparent 56%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 16px,
+      transparent 16px,
+      transparent 32px
+    ),
+    linear-gradient(180deg, #d7f2a2 0%, #bce682 54%, #a4d96c 100%);
+  box-shadow: 0 22px 54px rgba(56, 84, 24, 0.26);
   overflow: hidden;
 }
 
@@ -132,8 +136,8 @@ body::before {
   .app-shell {
     height: min(98dvh, 1020px);
     margin-top: min(1dvh, 10px);
-    border-radius: 32px;
-    border: 2px solid rgba(235, 190, 112, 0.38);
+    border-radius: 30px;
+    border: 3.5px solid #59351c;
   }
 }
 
@@ -147,24 +151,24 @@ body::before {
   display: flex;
 }
 
-/* Tactile Dark-Lacquer & Gold Game Controls */
+/* Crisp Playful Comic Round Game Buttons */
 .icon-btn {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1.5px solid rgba(240, 198, 118, 0.45);
-  background: linear-gradient(180deg, #472c1c 0%, #2a180e 100%);
-  color: #fff6e6;
+  border: 2.5px solid #59351c;
+  background: linear-gradient(180deg, #fffef9 0%, #f8edd6 100%);
+  color: #4d2c16;
   box-shadow:
-    inset 0 1px 0 rgba(255, 232, 184, 0.35),
-    0 4px 0 #170c06,
-    0 8px 16px rgba(0, 0, 0, 0.38);
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 4px 0 #59351c,
+    0 6px 12px rgba(68, 42, 16, 0.16);
   font-size: 17px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.12s ease;
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
 }
 .icon-btn.small {
   width: 36px;
@@ -172,15 +176,14 @@ body::before {
   font-size: 15px;
 }
 .icon-btn:hover {
-  filter: brightness(1.14);
   transform: translateY(-1px);
+  background: #ffffff;
 }
 .icon-btn:active {
   transform: translateY(3px) scale(0.95);
   box-shadow:
-    inset 0 1px 0 rgba(255, 232, 184, 0.25),
-    0 1px 0 #170c06,
-    0 3px 6px rgba(0, 0, 0, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 0 #59351c;
 }
 .icon-btn.muted {
   opacity: 0.55;
@@ -305,15 +308,14 @@ body::before {
   width: 136px;
   height: 136px;
   margin: 6px auto 12px;
-  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #fffdf8 62%, #eee5d6 92%, #dfd3c0 100%);
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #fffdf8 65%, #f0e8da 100%);
   border-radius: 50%;
-  border: 2px solid #f4ebd8;
+  border: 3px solid #59351c;
   box-shadow:
-    inset 0 0 0 5px rgba(255, 255, 255, 0.96),
-    inset 0 0 0 7px rgba(176, 158, 134, 0.28),
-    0 7px 0 #c9baa4,
-    0 0 42px rgba(255, 206, 108, 0.42),
-    0 20px 38px rgba(0, 0, 0, 0.52);
+    inset 0 0 0 4px rgba(255, 255, 255, 0.96),
+    0 6px 0 #c7b69b,
+    0 9px 0 #59351c,
+    0 16px 26px rgba(56, 82, 24, 0.22);
   padding: 12px;
   display: flex;
   align-items: center;
@@ -325,7 +327,7 @@ body::before {
   width: 94%;
   height: 94%;
   object-fit: contain;
-  filter: drop-shadow(0 5px 8px rgba(48, 26, 12, 0.25));
+  filter: drop-shadow(0 4px 6px rgba(48, 26, 12, 0.2));
 }
 
 @keyframes mascotBounce {
@@ -344,17 +346,20 @@ body::before {
   font-size: 42px;
   font-weight: 900;
   letter-spacing: 5px;
-  color: #fff6e0;
+  color: #fffdf5;
   text-shadow:
-    0 3px 0 #592e14,
-    0 6px 0 #2b1407,
-    0 12px 28px rgba(0, 0, 0, 0.55);
+    -2.5px -2.5px 0 #59351c,
+     2.5px -2.5px 0 #59351c,
+    -2.5px  2.5px 0 #59351c,
+     2.5px  2.5px 0 #59351c,
+     0 6px 0 #59351c,
+     0 10px 18px rgba(56, 82, 24, 0.24);
 }
 
 .title-sub {
   font-size: 12.5px;
   font-weight: 800;
-  color: #f4d8a8;
+  color: #59351c;
   margin-top: 2px;
 }
 
@@ -362,17 +367,17 @@ body::before {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(180deg, rgba(44, 25, 14, 0.9) 0%, rgba(28, 15, 8, 0.94) 100%);
-  border: 1.5px solid rgba(242, 198, 114, 0.45);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 232, 184, 0.2);
+  background: #fffdf5;
+  border: 2.5px solid #59351c;
+  box-shadow: 0 4px 0 #59351c;
   border-radius: 999px;
-  padding: 7px 18px;
+  padding: 6px 18px;
   font-size: 13px;
-  font-weight: 800;
-  color: #f4dfbe;
+  font-weight: 900;
+  color: #59351c;
 }
 .clear-rate-pill strong {
-  color: #ffd56b;
+  color: #d9383a;
   font-weight: 900;
 }
 
@@ -567,15 +572,15 @@ body::before {
 .btn-primary-cta {
   position: relative;
   width: 100%;
-  background: linear-gradient(180deg, #ff5d55 0%, #e03235 55%, #bf2024 100%);
+  background: linear-gradient(180deg, #ff6459 0%, #e63946 58%, #cc2532 100%);
   color: #fffdf8;
-  border: 2px solid #ff9b8f;
+  border: 3px solid #59351c;
   border-radius: 20px;
   padding: 15px 18px;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.45),
-    0 6px 0 #7a1216,
-    0 14px 28px rgba(0, 0, 0, 0.45);
+    0 6px 0 #59351c,
+    0 12px 22px rgba(68, 42, 16, 0.22);
   cursor: pointer;
   font-family: inherit;
   display: flex;
@@ -588,34 +593,33 @@ body::before {
 .btn-primary-cta::before {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 10%;
-  right: 10%;
-  height: 40%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  top: 3px;
+  left: 8%;
+  right: 8%;
+  height: 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0) 100%);
   border-radius: 999px;
   pointer-events: none;
 }
 .btn-primary-cta:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.05);
   transform: translateY(-2px);
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    0 8px 0 #7a1216,
-    0 18px 34px rgba(0, 0, 0, 0.5);
+    0 8px 0 #59351c,
+    0 14px 26px rgba(68, 42, 16, 0.26);
 }
 .btn-primary-cta:active {
   transform: translateY(4px) scale(0.98);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 0 #7a1216,
-    0 6px 12px rgba(0, 0, 0, 0.38);
+    0 2px 0 #59351c;
 }
 .btn-primary-cta .cta-main {
   font-size: 19px;
   font-weight: 900;
   letter-spacing: 2px;
-  text-shadow: 0 2px 3px rgba(105, 10, 14, 0.55);
+  text-shadow: 0 2px 0 rgba(95, 16, 22, 0.48);
 }
 .btn-primary-cta .cta-sub {
   font-size: 11px;
@@ -647,15 +651,15 @@ body::before {
   gap: 10px;
 }
 .btn-secondary {
-  background: linear-gradient(180deg, #fffaf0 0%, #f3e4ca 100%);
-  color: #3a2214;
-  border: 1.5px solid #e6cfa8;
+  background: linear-gradient(180deg, #fffef9 0%, #f8edd6 100%);
+  color: #4d2c16;
+  border: 2.5px solid #59351c;
   border-radius: 18px;
   padding: 13px 10px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.9),
-    0 5px 0 #9c7a4d,
-    0 12px 22px rgba(0, 0, 0, 0.36);
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 5px 0 #59351c,
+    0 10px 18px rgba(56, 82, 24, 0.16);
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -667,7 +671,7 @@ body::before {
   transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
 }
 .btn-secondary:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.03);
   transform: translateY(-1px);
 }
 .btn-secondary.full {
@@ -676,9 +680,8 @@ body::before {
 .btn-secondary:active {
   transform: translateY(3px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 2px 0 #9c7a4d,
-    0 5px 10px rgba(0, 0, 0, 0.3);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 #59351c;
 }
 .yard-count-pill {
   background: #f4ebe0;
@@ -712,31 +715,31 @@ body::before {
   line-height: 1.15;
 }
 .stage-badge {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 900;
-  color: #fff6e0;
-  background: linear-gradient(180deg, #4b2d1b 0%, #2c190e 100%);
-  border: 1.5px solid rgba(242, 198, 114, 0.46);
-  box-shadow: 0 3px 0 #170b05, 0 6px 12px rgba(0, 0, 0, 0.32);
-  padding: 5px 12px;
+  color: #59351c;
+  background: linear-gradient(180deg, #fffef8 0%, #ffefc2 100%);
+  border: 2.5px solid #59351c;
+  box-shadow: 0 3px 0 #59351c;
+  padding: 4px 12px;
   border-radius: 12px;
   letter-spacing: 1px;
 }
 .stage-shape {
   font-size: 11px;
   font-weight: 800;
-  color: #f3d5a5;
+  color: #59351c;
 }
 
 .serve-pill {
-  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92) 0%, rgba(28, 16, 9, 0.96) 100%);
-  border: 1.5px solid rgba(242, 198, 114, 0.42);
-  box-shadow: 0 3px 0 #160a04, 0 6px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 232, 184, 0.18);
+  background: #fffdf6;
+  border: 2.5px solid #59351c;
+  box-shadow: 0 3px 0 #59351c;
   border-radius: 12px;
-  padding: 5px 10px;
+  padding: 4px 10px;
   font-size: 11px;
-  font-weight: 800;
-  color: #e6c99a;
+  font-weight: 900;
+  color: #6b4728;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -745,17 +748,18 @@ body::before {
 }
 .serve-pill strong {
   font-size: 13.5px;
-  color: #fff5dd;
+  color: #4d2c16;
   min-width: 24px;
   text-align: center;
 }
 .serve-pill.urgent {
-  background: linear-gradient(180deg, #9c2026 0%, #6b1116 100%);
-  border-color: #ff9c8a;
+  background: #ffe3e3;
+  border-color: #d9383a;
+  box-shadow: 0 3px 0 #9c1d20;
   animation: serveUrgentPulse 0.8s ease-in-out infinite;
 }
 .serve-pill.urgent strong {
-  color: #ffef99;
+  color: #d9383a;
 }
 .serve-pill.just-served {
   animation: servePopBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -766,7 +770,7 @@ body::before {
 }
 @keyframes servePopBounce {
   0% { transform: scale(1); }
-  40% { transform: scale(1.18); border-color: #ffe066; }
+  40% { transform: scale(1.18); background: #fff3b8; }
   100% { transform: scale(1); }
 }
 
@@ -776,11 +780,11 @@ body::before {
 @keyframes newlyServedPop {
   0% {
     transform: scale(0.3);
-    box-shadow: 0 0 0 10px rgba(255, 210, 78, 0.85), 0 10px 22px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 10px rgba(255, 210, 78, 0.85), 0 8px 18px rgba(56, 36, 18, 0.35);
   }
   65% {
     transform: scale(1.14);
-    box-shadow: 0 0 0 5px rgba(255, 210, 78, 0.4), 0 10px 22px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 5px rgba(255, 210, 78, 0.4), 0 8px 18px rgba(56, 36, 18, 0.35);
   }
   100% {
     transform: scale(1);
@@ -788,55 +792,55 @@ body::before {
 }
 
 .score-pill {
-  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92) 0%, rgba(28, 16, 9, 0.96) 100%);
-  border: 1.5px solid rgba(242, 198, 114, 0.42);
-  box-shadow: 0 3px 0 #160a04, 0 6px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 232, 184, 0.18);
+  background: #fffdf6;
+  border: 2.5px solid #59351c;
+  box-shadow: 0 3px 0 #59351c;
   border-radius: 12px;
-  padding: 5px 11px;
+  padding: 4px 11px;
   font-size: 11px;
-  font-weight: 800;
-  color: #e6c99a;
+  font-weight: 900;
+  color: #6b4728;
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 .score-pill strong {
   font-size: 14px;
-  color: #ffd86b;
+  color: #c96f00;
   font-variant-numeric: tabular-nums;
 }
 .remain-pill {
-  background: linear-gradient(180deg, rgba(48, 28, 16, 0.92) 0%, rgba(28, 16, 9, 0.96) 100%);
-  border: 1.5px solid rgba(242, 198, 114, 0.42);
-  box-shadow: 0 3px 0 #160a04, 0 6px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 232, 184, 0.18);
+  background: #fffdf6;
+  border: 2.5px solid #59351c;
+  box-shadow: 0 3px 0 #59351c;
   border-radius: 12px;
-  padding: 5px 11px;
+  padding: 4px 11px;
   font-size: 11px;
-  font-weight: 800;
-  color: #e6c99a;
+  font-weight: 900;
+  color: #6b4728;
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 .remain-pill strong {
   font-size: 14px;
-  color: #ff8b7b;
+  color: #d9383a;
   font-variant-numeric: tabular-nums;
 }
 
-/* Live Ticker */
+/* Live Ticker — Bright Cheerful Comic Strip */
 .ticker-bar {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: rgba(54, 34, 22, 0.84);
-  backdrop-filter: blur(8px);
-  color: #fdf8ee;
+  background: rgba(255, 253, 245, 0.94);
+  color: #4d2c16;
+  border: 2px solid #59351c;
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 4px 12px;
   font-size: 11.5px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(48, 28, 14, 0.14);
+  font-weight: 800;
+  box-shadow: 0 3px 0 #59351c;
   cursor: pointer;
 }
 .ticker-live {
@@ -900,19 +904,20 @@ body::before {
   will-change: transform;
 }
 
-/* Unified Pure White Glazed Porcelain Sushi Plate (白磁の寿司皿 — Pops Dramatically Over Dark Walnut!) */
+/* Unified Pure White Comic-Crisp Glazed Porcelain Sushi Plate (白磁の寿司皿) */
 .tile-inner {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 24%, #ffffff 0%, #fffef9 58%, #f1eadf 86%, #dfd4c4 100%) !important;
-  border: 1.5px solid #f4eee4;
+  background: radial-gradient(circle at 32% 24%, #ffffff 0%, #fffef9 64%, #f4eee2 92%, #e6dccb 100%) !important;
+  border: 2.2px solid #6b4628;
   box-shadow:
-    inset 0 0 0 3.5px rgba(255, 255, 255, 0.98),
-    inset 0 0 0 5px rgba(176, 160, 140, 0.3),
-    inset 0 -5px 8px rgba(152, 134, 112, 0.24),
-    0 5px 0 #c9bda9,
-    0 11px 22px rgba(10, 5, 2, 0.52);
+    inset 0 0 0 3px rgba(255, 255, 255, 0.98),
+    inset 0 0 0 4.5px rgba(182, 164, 140, 0.28),
+    inset 0 -4px 6px rgba(152, 134, 112, 0.2),
+    0 5px 0 #bfb09a,
+    0 7px 0 #6b4628,
+    0 11px 16px rgba(48, 66, 20, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -929,7 +934,7 @@ body::before {
   top: 4px;
   left: 24%;
   right: 24%;
-  height: 15%;
+  height: 14%;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
   border-radius: 999px;
   pointer-events: none;
@@ -940,7 +945,7 @@ body::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(18, 10, 5, 0.42);
+  background: rgba(58, 42, 28, 0.36);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -957,7 +962,7 @@ body::before {
   pointer-events: none;
   position: relative;
   z-index: 1;
-  filter: drop-shadow(0 3px 4px rgba(42, 22, 8, 0.22));
+  filter: drop-shadow(0 2.5px 3px rgba(68, 42, 18, 0.2));
 }
 
 .tile:not(.blocked):hover {
@@ -966,47 +971,45 @@ body::before {
 }
 .tile:not(.blocked):hover .tile-inner {
   box-shadow:
-    inset 0 0 0 3.5px rgba(255, 255, 255, 1),
-    inset 0 0 0 5px rgba(176, 160, 140, 0.32),
-    0 8px 0 #c9bda9,
-    0 0 22px rgba(255, 226, 150, 0.48),
-    0 18px 28px rgba(10, 5, 2, 0.56);
+    inset 0 0 0 3px rgba(255, 255, 255, 1),
+    inset 0 0 0 4.5px rgba(182, 164, 140, 0.3),
+    0 7px 0 #bfb09a,
+    0 9.5px 0 #6b4628,
+    0 16px 22px rgba(48, 66, 20, 0.32);
 }
 .tile:not(.blocked):active {
   transform: translateY(calc(var(--elev) + 2px)) rotate(var(--rot)) scale(0.92, 1.06);
 }
 
-/* Rich Peek-a-Boo Ambient Occlusion Shading on Stacked White Porcelain Plates */
+/* Crisp Comic Peek-a-Boo Depth Shading (bright daytime look, clear layered contrast!) */
 .tile.blocked {
   cursor: not-allowed;
 }
 .tile.blocked .tile-inner {
-  filter: saturate(0.72) brightness(0.88);
+  filter: saturate(0.74) brightness(0.92);
   box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.5),
-    0 3.5px 0 #a89b88,
-    0 6px 12px rgba(8, 4, 1, 0.48);
+    inset 0 0 0 3px rgba(255, 255, 255, 0.55),
+    0 4px 0 #a89984,
+    0 6px 0 #593c24,
+    0 8px 12px rgba(44, 56, 18, 0.22);
 }
-/* Depth 1: Softly shaded — you can tantalizingly peek the edge & guess what's underneath! */
 .tile.blocked.depth-1 .tile-inner::after {
   opacity: 1;
-  background: rgba(20, 12, 6, 0.42);
+  background: rgba(58, 44, 34, 0.38);
 }
-/* Depth 2: Deeper mystery shadow — only faint silhouette & color hint peeks out */
 .tile.blocked.depth-2 .tile-inner {
-  filter: saturate(0.54) brightness(0.76);
+  filter: saturate(0.56) brightness(0.84);
 }
 .tile.blocked.depth-2 .tile-inner::after {
   opacity: 1;
-  background: rgba(15, 9, 4, 0.6);
+  background: rgba(50, 38, 30, 0.54);
 }
-/* Depth 3+: Deep stacked abyss — dramatic 24-layer depth */
 .tile.blocked.depth-3 .tile-inner {
-  filter: saturate(0.38) brightness(0.66);
+  filter: saturate(0.42) brightness(0.76);
 }
 .tile.blocked.depth-3 .tile-inner::after {
   opacity: 1;
-  background: rgba(10, 5, 2, 0.74);
+  background: rgba(42, 32, 26, 0.68);
 }
 
 /* Gentle wake-up pop when a covered tile becomes playable! */
@@ -1064,7 +1067,7 @@ body::before {
   50% { filter: brightness(1.06); }
 }
 
-/* ================= SLEEK KAITEN-ZUSHI CONVEYOR LANE ================= */
+/* ================= CHEERFUL COMIC KAITEN-ZUSHI CONVEYOR LANE ================= */
 .conveyor-wrapper {
   flex-shrink: 0;
   display: flex;
@@ -1073,15 +1076,14 @@ body::before {
 
 .conveyor-track {
   position: relative;
-  height: calc(var(--plate-size) + 20px);
+  height: calc(var(--plate-size) + 22px);
   border-radius: 18px;
-  border-top: 2px solid rgba(255, 255, 255, 0.45);
-  border-bottom: 2px solid rgba(60, 42, 28, 0.45);
-  background: linear-gradient(180deg, #3c342e 0%, #2d2722 50%, #241f1b 100%);
+  border: 3px solid #59351c;
+  background: linear-gradient(180deg, #8e6c4f 0%, #75563c 50%, #63462f 100%);
   box-shadow:
-    inset 0 6px 14px rgba(0, 0, 0, 0.45),
-    inset 0 -4px 10px rgba(0, 0, 0, 0.35),
-    0 4px 12px rgba(62, 38, 18, 0.16);
+    inset 0 4px 0 rgba(255, 232, 198, 0.25),
+    inset 0 -5px 8px rgba(42, 24, 10, 0.35),
+    0 4px 0 #59351c;
   overflow: hidden;
 }
 
@@ -1090,10 +1092,10 @@ body::before {
   inset: 7px 0;
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 248, 236, 0.055) 0px,
-    rgba(255, 248, 236, 0.055) 14px,
-    rgba(0, 0, 0, 0.2) 14px,
-    rgba(0, 0, 0, 0.2) 18px
+    rgba(255, 244, 224, 0.14) 0px,
+    rgba(255, 244, 224, 0.14) 14px,
+    rgba(56, 32, 14, 0.24) 14px,
+    rgba(56, 32, 14, 0.24) 18px
   );
   background-size: 32px 100%;
   pointer-events: none;
@@ -1105,17 +1107,17 @@ body::before {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 28px;
+  width: 24px;
   z-index: 20;
   pointer-events: none;
 }
 .conveyor-track::before {
   left: 0;
-  background: linear-gradient(90deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+  background: linear-gradient(90deg, rgba(99, 70, 47, 0.85) 0%, rgba(99, 70, 47, 0) 100%);
 }
 .conveyor-track::after {
   right: 0;
-  background: linear-gradient(270deg, rgba(36, 31, 27, 0.92) 0%, rgba(36, 31, 27, 0) 100%);
+  background: linear-gradient(270deg, rgba(99, 70, 47, 0.85) 0%, rgba(99, 70, 47, 0) 100%);
 }
 
 .conveyor-items {
@@ -1145,14 +1147,15 @@ body::before {
   width: var(--plate-size);
   height: var(--plate-size);
   border-radius: 50%;
-  padding: 4.5px;
-  background: var(--porcelain) !important;
-  border: 1.5px solid #e0d8cc;
+  padding: 4px;
+  background: radial-gradient(circle at 32% 24%, #ffffff 0%, #fffef9 64%, #f4eee2 92%, #e6dccb 100%) !important;
+  border: 2.2px solid #6b4628;
   box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
-    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
-    0 4px 0 #cfc5b6,
-    0 7px 14px rgba(0, 0, 0, 0.45);
+    inset 0 0 0 3px rgba(255, 255, 255, 0.98),
+    inset 0 0 0 4.5px rgba(182, 164, 140, 0.28),
+    0 4px 0 #bfb09a,
+    0 6px 0 #6b4628,
+    0 8px 12px rgba(42, 24, 10, 0.34);
   transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .belt-plate:hover .tile-inner {
@@ -1162,25 +1165,69 @@ body::before {
   transform: scale(0.93);
 }
 
-/* ================= REFINED LACQUERWARE 6-SLOT SUSHI COUNTER TRAY ================= */
+/* ================= CARVED JAPANESE WOODEN TABLE 6-SLOT TRAY (木质桌子) ================= */
 .dock-wrapper {
+  position: relative;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #33241d 0%, #241914 100%);
-  border: 1.5px solid rgba(217, 160, 54, 0.48);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 234, 194, 0.14) 0px,
+      rgba(255, 234, 194, 0.14) 3px,
+      transparent 3px,
+      transparent 16px,
+      rgba(104, 54, 16, 0.12) 16px,
+      rgba(104, 54, 16, 0.12) 18px
+    ),
+    linear-gradient(180deg, #df9e57 0%, #c9833d 58%, #b36d2b 100%);
+  border: 3px solid #593114;
   border-radius: 20px;
-  padding: 8px 10px;
+  padding: 10px 10px 12px;
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.5),
-    0 6px 18px rgba(42, 24, 12, 0.22);
+    inset 0 4px 0 rgba(255, 232, 186, 0.65),
+    inset 0 -5px 0 rgba(120, 62, 18, 0.45),
+    0 6px 0 #8a4d1e,
+    0 9px 0 #593114,
+    0 14px 20px rgba(48, 64, 18, 0.26);
+  margin-bottom: 5px;
   transition: box-shadow 0.2s, border-color 0.2s;
 }
+/* Cute comic wooden table top joinery pegs on left & right */
+.dock-wrapper::before,
+.dock-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8a4d1e;
+  border: 1.5px solid #593114;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 174, 0.5);
+  pointer-events: none;
+}
+.dock-wrapper::before { left: 9px; }
+.dock-wrapper::after { right: 9px; }
+
 .dock-wrapper.danger {
-  border-color: #e8484a;
+  border-color: #d9383a;
   animation: dockDanger 0.65s ease-in-out infinite;
 }
 @keyframes dockDanger {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 72, 74, 0.65), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
-  50% { box-shadow: 0 0 0 7px rgba(232, 72, 74, 0), inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(232, 72, 74, 0.72),
+      inset 0 4px 0 rgba(255, 232, 186, 0.65),
+      0 6px 0 #8a4d1e,
+      0 9px 0 #593114;
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(232, 72, 74, 0),
+      inset 0 4px 0 rgba(255, 232, 186, 0.65),
+      0 6px 0 #8a4d1e,
+      0 9px 0 #593114;
+  }
 }
 
 .dock {
@@ -1188,18 +1235,22 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: transparent;
-  padding: 0;
+  background: rgba(94, 48, 16, 0.22);
+  border-radius: 14px;
+  padding: 5px 4px;
+  box-shadow: inset 0 3px 6px rgba(68, 34, 8, 0.32), 0 1px 0 rgba(255, 226, 178, 0.35);
 }
 
 .dock-slot {
   width: var(--plate-size);
   height: var(--plate-size);
   flex-shrink: 0;
-  background: radial-gradient(circle, rgba(255, 244, 228, 0.06) 0%, rgba(0, 0, 0, 0.24) 100%);
+  background: radial-gradient(circle, #9c5b26 0%, #82491b 100%);
   border-radius: 50%;
-  border: 1px solid rgba(255, 232, 200, 0.14);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(89, 49, 20, 0.55);
+  box-shadow:
+    inset 0 3px 6px rgba(58, 28, 6, 0.48),
+    0 1.5px 0 rgba(255, 224, 174, 0.45);
   position: relative;
   display: flex;
   align-items: center;
@@ -1216,13 +1267,14 @@ body::before {
 }
 .dock-tile .tile-inner {
   border-radius: 50%;
-  padding: 4.5px;
-  background: var(--porcelain) !important;
-  border: 1.5px solid #e0d8cc;
+  padding: 4px;
+  background: radial-gradient(circle at 32% 24%, #ffffff 0%, #fffef9 64%, #f4eee2 92%, #e6dccb 100%) !important;
+  border: 2.2px solid #6b4628;
   box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.95),
-    inset 0 0 0 4.5px rgba(186, 174, 158, 0.28),
-    0 3.5px 0 #cfc5b6;
+    inset 0 0 0 3px rgba(255, 255, 255, 0.98),
+    inset 0 0 0 4.5px rgba(182, 164, 140, 0.28),
+    0 3.5px 0 #bfb09a,
+    0 5px 0 #6b4628;
 }
 .dock-tile.in-flight {
   opacity: 0;
@@ -1261,7 +1313,7 @@ body::before {
   100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; border-width: 1px; }
 }
 
-/* Bottom 3 Power-Ups — Tactile 3D Hinoki Wooden Game Cards */
+/* Bottom 3 Power-Ups — Cheerful Comic Game Cards */
 .powerups-bar {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1270,14 +1322,14 @@ body::before {
 }
 .powerup-btn {
   position: relative;
-  background: linear-gradient(180deg, #fffaf0 0%, #f1e0c2 100%);
-  border: 1.5px solid #e6cda4;
+  background: linear-gradient(180deg, #fffef9 0%, #f8ebd2 100%);
+  border: 2.5px solid #59351c;
   border-radius: 16px;
-  padding: 10px 6px;
+  padding: 9px 6px;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.92),
-    0 5px 0 #8a6439,
-    0 10px 18px rgba(0, 0, 0, 0.4);
+    inset 0 2px 0 rgba(255, 255, 255, 0.95),
+    0 5px 0 #59351c,
+    0 8px 14px rgba(56, 82, 24, 0.16);
   cursor: pointer;
   font-family: inherit;
   display: flex;
@@ -1287,31 +1339,29 @@ body::before {
   transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
 }
 .powerup-btn:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.04);
   transform: translateY(-2px);
 }
 .powerup-btn:active {
   transform: translateY(3px) scale(0.97);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 2px 0 #8a6439,
-    0 4px 8px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 #59351c;
 }
 .powerup-btn.powerup-wild {
-  background: linear-gradient(180deg, #fff5c2 0%, #f5c647 100%);
-  border-color: #ffe88f;
+  background: linear-gradient(180deg, #fff7c7 0%, #ffd252 100%);
+  border-color: #59351c;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.85),
-    0 5px 0 #9c6b0e,
-    0 0 18px rgba(255, 200, 58, 0.35),
-    0 10px 18px rgba(0, 0, 0, 0.4);
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 5px 0 #59351c,
+    0 8px 16px rgba(204, 145, 20, 0.25);
 }
 .powerup-btn.powerup-wild:hover {
-  filter: brightness(1.07);
+  filter: brightness(1.05);
 }
 .powerup-btn.depleted {
   opacity: 0.72;
-  filter: saturate(0.55);
+  filter: saturate(0.5);
 }
 .powerup-icon {
   font-size: 18px;
@@ -1319,7 +1369,7 @@ body::before {
 .powerup-label {
   font-size: 13px;
   font-weight: 900;
-  color: #361f10;
+  color: #4d2c16;
 }
 .powerup-badge {
   position: absolute;
