@@ -80,11 +80,34 @@
         </div>
       </header>
 
-      <!-- Personal Rival Chase Strip -->
-      <div class="ticker-bar" id="btn-ticker-rank">
-        <span class="ticker-live">排名</span>
-        <span class="ticker-text" id="ticker-text">🔥 刷新最高分，一路冲榜吧！</span>
-        <span class="ticker-arrow">🏆</span>
+      <!-- CUSTOMER ORDER TICKET + 5-PLATE GACHAPON CAPSULE MACHINE BAR -->
+      <div class="order-gacha-bar" id="order-gacha-bar">
+        <div class="order-ticket" id="order-ticket">
+          <div class="customer-badge" id="customer-avatar">🐶</div>
+          <div class="order-dishes" id="order-dishes">
+            <div class="order-dish-slot"></div>
+            <div class="order-dish-slot"></div>
+            <div class="order-dish-slot"></div>
+          </div>
+        </div>
+        <button id="btn-gacha-machine" class="gacha-machine-btn" type="button" title="满5盘抽扭蛋出卡">
+          <div class="gacha-capsule-icon" id="gacha-capsule-icon">
+            <span class="cap-top"></span>
+            <span class="cap-band"></span>
+            <span class="cap-bot"></span>
+          </div>
+          <div class="gacha-meter-wrap">
+            <div class="gacha-pips" id="gacha-pips">
+              <span class="gacha-pip"></span>
+              <span class="gacha-pip"></span>
+              <span class="gacha-pip"></span>
+              <span class="gacha-pip"></span>
+              <span class="gacha-pip"></span>
+            </div>
+            <div class="gacha-status" id="gacha-status">0/5 盘</div>
+          </div>
+          <span class="gacha-ready-badge" id="gacha-ready-badge">1</span>
+        </button>
       </div>
 
       <!-- UPPER PERMANENT ZONE: Stationary Staggered Multi-Layer Sushi Stack -->
@@ -224,13 +247,19 @@
       </div>
     </div>
 
-    <!-- In-Flow Power-Up Card Picker Modal (Triggered by tapping gleaming Card Plate on conveyor belt!) -->
+    <!-- Gachapon Capsule Pop -> 3-Card Power-Up Picker Modal! -->
     <div id="modal-card-pick" class="modal-overlay">
-      <div class="modal-card modal-center">
-        <div class="result-emoji">🃏✨</div>
-        <h2 class="result-title">板前道具选卡！</h2>
-        <p class="result-desc">任选 1 张卡立刻生效，助你连消通关！</p>
-        <div class="revive-cards-grid" style="width:100%">
+      <div class="modal-card modal-center gacha-modal-card">
+        <div class="gacha-stage" id="gacha-stage">
+          <div class="gacha-big-capsule" id="gacha-big-capsule">
+            <span class="big-cap-top"></span>
+            <span class="big-cap-band"></span>
+            <span class="big-cap-bot"></span>
+          </div>
+        </div>
+        <h2 class="result-title" id="gacha-modal-title">🎰 扭蛋出卡啦！</h2>
+        <p class="result-desc" id="gacha-modal-desc">选 1 张道具卡立刻生效，助你连消通关！</p>
+        <div class="revive-cards-grid gacha-cards-reveal" id="gacha-cards-grid" style="width:100%">
           <button id="btn-flow-undo" class="revive-card-btn card-clear" data-flow-card="undo">
             <span class="revive-card-icon">↩️</span>
             <span class="revive-card-name">撤回卡</span>
@@ -247,7 +276,7 @@
             <span class="revive-card-desc">召唤金箔万能</span>
           </button>
         </div>
-        <button class="btn-secondary full" data-close="modal-card-pick">先留着</button>
+        <button class="btn-secondary full" data-close="modal-card-pick">先存着扭蛋</button>
       </div>
     </div>
 
