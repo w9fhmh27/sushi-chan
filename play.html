@@ -838,303 +838,6 @@ body::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* ================= CUSTOMER ORDER + 5-PLATE GACHAPON BAR ================= */
-.order-gacha-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.order-ticket {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(180deg, #fffef9 0%, #f9eed6 100%);
-  border: 2.5px solid #59351c;
-  border-radius: 18px;
-  padding: 5px 10px 5px 7px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), 0 4px 0 #59351c;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.order-ticket.order-celebrate {
-  animation: orderCelebratePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes orderCelebratePop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.06); background: #fff4b8; }
-  100% { transform: scale(1); }
-}
-
-.customer-badge {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6d6 0%, #ffd88a 100%);
-  border: 2.5px solid #59351c;
-  box-shadow: 0 2px 0 #59351c;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  line-height: 1;
-}
-
-.order-dishes {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.order-dish-slot {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f8f2e6 100%);
-  border: 2px solid #7d5b3e;
-  box-shadow: inset 0 0 0 2px #ffffff, 0 2.5px 0 #c9bda9, 0 4px 0 #6b4628;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.order-dish-slot img {
-  width: 92%;
-  height: 92%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.order-dish-slot.matched {
-  border-color: #2f9e59;
-  box-shadow:
-    inset 0 0 0 2px #e6ffef,
-    0 0 0 2.5px rgba(47, 158, 89, 0.35),
-    0 3px 0 #237542;
-  transform: scale(1.08);
-}
-.order-dish-check {
-  position: absolute;
-  right: -5px;
-  bottom: -4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #2f9e59;
-  color: #fff;
-  border: 2px solid #fffdf9;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-  font-size: 10px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: checkPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes checkPop {
-  0% { transform: scale(0); }
-  70% { transform: scale(1.25); }
-  100% { transform: scale(1); }
-}
-
-/* 5-Plate Bikkura-Pon Gachapon Capsule Button */
-.gacha-machine-btn {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: linear-gradient(180deg, #fffef8 0%, #f5e6cb 100%);
-  border: 2.5px solid #59351c;
-  border-radius: 18px;
-  padding: 6px 10px 6px 8px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), 0 4px 0 #59351c;
-  cursor: pointer;
-  font-family: inherit;
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
-}
-.gacha-machine-btn:active {
-  transform: translateY(3px) scale(0.96);
-  box-shadow: 0 1px 0 #59351c;
-}
-.gacha-machine-btn.has-ready {
-  background: linear-gradient(180deg, #fff8cc 0%, #ffd24d 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.92),
-    0 4px 0 #59351c,
-    0 0 18px rgba(255, 200, 48, 0.72);
-  animation: gachaReadyBounce 1.1s ease-in-out infinite;
-}
-@keyframes gachaReadyBounce {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2.5px) scale(1.04); }
-}
-
-/* Cute Glossy Two-Tone Gachapon Capsule Icon */
-.gacha-capsule-icon {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2.2px solid #59351c;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.12);
-  flex-shrink: 0;
-}
-.gacha-capsule-icon .cap-top {
-  flex: 1;
-  background: linear-gradient(135deg, #ff6b6b 0%, #e63946 100%);
-}
-.gacha-capsule-icon .cap-band {
-  height: 3px;
-  background: #59351c;
-}
-.gacha-capsule-icon .cap-bot {
-  flex: 1;
-  background: linear-gradient(180deg, #ffffff 0%, #f0e8d8 100%);
-}
-.gacha-machine-btn.has-ready .gacha-capsule-icon {
-  animation: capsuleWiggle 0.9s ease-in-out infinite;
-}
-@keyframes capsuleWiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-12deg); }
-  75% { transform: rotate(12deg); }
-}
-
-.gacha-meter-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-}
-.gacha-pips {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-.gacha-pip {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(89, 53, 28, 0.16);
-  border: 1.5px solid #59351c;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
-}
-.gacha-pip.filled {
-  background: linear-gradient(180deg, #ffe46b 0%, #f59e0b 100%);
-  transform: scale(1.14);
-}
-.gacha-status {
-  font-size: 10.5px;
-  font-weight: 900;
-  color: #59351c;
-  line-height: 1;
-  white-space: nowrap;
-}
-.gacha-machine-btn.has-ready .gacha-status {
-  color: #b82025;
-}
-
-.gacha-ready-badge {
-  position: absolute;
-  top: -8px;
-  right: -6px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #e63946;
-  color: #fff;
-  border: 2px solid #fffdf5;
-  box-shadow: 0 2px 6px rgba(180, 28, 36, 0.45);
-  font-size: 11px;
-  font-weight: 900;
-  display: none;
-  align-items: center;
-  justify-content: center;
-}
-.gacha-machine-btn.has-ready .gacha-ready-badge {
-  display: flex;
-}
-
-/* Gachapon Capsule Crack-Open Animation inside Modal */
-.gacha-stage {
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.gacha-big-capsule {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px solid #59351c;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 6px 0 rgba(89, 53, 28, 0.25), 0 0 24px rgba(255, 206, 68, 0.6);
-}
-.gacha-big-capsule .big-cap-top {
-  flex: 1;
-  background: linear-gradient(135deg, #ff7070 0%, #e63946 100%);
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.gacha-big-capsule .big-cap-band {
-  height: 5px;
-  background: #59351c;
-}
-.gacha-big-capsule .big-cap-bot {
-  flex: 1;
-  background: linear-gradient(180deg, #ffffff 0%, #f5ebd8 100%);
-  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.gacha-big-capsule.shaking {
-  animation: bigCapShake 0.48s ease-in-out;
-}
-@keyframes bigCapShake {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  20% { transform: rotate(-16deg) scale(1.08); }
-  45% { transform: rotate(16deg) scale(1.12); }
-  70% { transform: rotate(-12deg) scale(1.14); }
-  90% { transform: rotate(8deg) scale(1.06); }
-}
-.gacha-big-capsule.opened {
-  overflow: visible;
-  border-color: transparent;
-  box-shadow: none;
-}
-.gacha-big-capsule.opened .big-cap-top {
-  border-radius: 36px 36px 0 0;
-  border: 3px solid #59351c;
-  transform: translateY(-10px) rotate(-14deg);
-}
-.gacha-big-capsule.opened .big-cap-band {
-  opacity: 0;
-}
-.gacha-big-capsule.opened .big-cap-bot {
-  border-radius: 0 0 36px 36px;
-  border: 3px solid #59351c;
-  transform: translateY(8px) rotate(10deg);
-}
-.gacha-cards-reveal {
-  animation: cardsPopIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-@keyframes cardsPopIn {
-  0% { transform: scale(0.82) translateY(10px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-
 /* Live Ticker — Bright Cheerful Comic Strip */
 .ticker-bar {
   display: flex;
@@ -2717,34 +2420,11 @@ body::before {
         </div>
       </header>
 
-      <!-- CUSTOMER ORDER TICKET + 5-PLATE GACHAPON CAPSULE MACHINE BAR -->
-      <div class="order-gacha-bar" id="order-gacha-bar">
-        <div class="order-ticket" id="order-ticket">
-          <div class="customer-badge" id="customer-avatar">🐶</div>
-          <div class="order-dishes" id="order-dishes">
-            <div class="order-dish-slot"></div>
-            <div class="order-dish-slot"></div>
-            <div class="order-dish-slot"></div>
-          </div>
-        </div>
-        <button id="btn-gacha-machine" class="gacha-machine-btn" type="button" title="满5盘抽扭蛋出卡">
-          <div class="gacha-capsule-icon" id="gacha-capsule-icon">
-            <span class="cap-top"></span>
-            <span class="cap-band"></span>
-            <span class="cap-bot"></span>
-          </div>
-          <div class="gacha-meter-wrap">
-            <div class="gacha-pips" id="gacha-pips">
-              <span class="gacha-pip"></span>
-              <span class="gacha-pip"></span>
-              <span class="gacha-pip"></span>
-              <span class="gacha-pip"></span>
-              <span class="gacha-pip"></span>
-            </div>
-            <div class="gacha-status" id="gacha-status">0/5 盘</div>
-          </div>
-          <span class="gacha-ready-badge" id="gacha-ready-badge">1</span>
-        </button>
+      <!-- Personal Rival Chase Strip -->
+      <div class="ticker-bar" id="btn-ticker-rank">
+        <span class="ticker-live">排名</span>
+        <span class="ticker-text" id="ticker-text">🔥 刷新最高分，一路冲榜吧！</span>
+        <span class="ticker-arrow">🏆</span>
       </div>
 
       <!-- UPPER PERMANENT ZONE: Stationary Staggered Multi-Layer Sushi Stack -->
@@ -2884,19 +2564,13 @@ body::before {
       </div>
     </div>
 
-    <!-- Gachapon Capsule Pop -> 3-Card Power-Up Picker Modal! -->
+    <!-- In-Flow Power-Up Card Picker Modal (Triggered by tapping gleaming Card Plate on conveyor belt!) -->
     <div id="modal-card-pick" class="modal-overlay">
-      <div class="modal-card modal-center gacha-modal-card">
-        <div class="gacha-stage" id="gacha-stage">
-          <div class="gacha-big-capsule" id="gacha-big-capsule">
-            <span class="big-cap-top"></span>
-            <span class="big-cap-band"></span>
-            <span class="big-cap-bot"></span>
-          </div>
-        </div>
-        <h2 class="result-title" id="gacha-modal-title">🎰 扭蛋出卡啦！</h2>
-        <p class="result-desc" id="gacha-modal-desc">选 1 张道具卡立刻生效，助你连消通关！</p>
-        <div class="revive-cards-grid gacha-cards-reveal" id="gacha-cards-grid" style="width:100%">
+      <div class="modal-card modal-center">
+        <div class="result-emoji">🃏✨</div>
+        <h2 class="result-title">板前道具选卡！</h2>
+        <p class="result-desc">任选 1 张卡立刻生效，助你连消通关！</p>
+        <div class="revive-cards-grid" style="width:100%">
           <button id="btn-flow-undo" class="revive-card-btn card-clear" data-flow-card="undo">
             <span class="revive-card-icon">↩️</span>
             <span class="revive-card-name">撤回卡</span>
@@ -2913,7 +2587,7 @@ body::before {
             <span class="revive-card-desc">召唤金箔万能</span>
           </button>
         </div>
-        <button class="btn-secondary full" data-close="modal-card-pick">先存着扭蛋</button>
+        <button class="btn-secondary full" data-close="modal-card-pick">先留着</button>
       </div>
     </div>
 
@@ -4150,17 +3824,7 @@ const DOCK_CAPACITY = 6;
 const BELT_SPEED_NORMAL = 50; // px/sec smooth kaiten-zushi glide
 const BELT_SPEED_HOVER = 16;  // gentle slow-down when pointer hovers over the belt
 const SERVE_INTERVAL_SEC = 60; // Every 60s in Stage 2, adds +6 fresh sushi behind upper stack!
-const GACHA_PLATES_NEEDED = 5; // Authentic Bikkura-Pon: every 5 empty plates -> 1 Gachapon capsule!
 const CARD_PLATE_TYPE = 'card_plate';
-
-const CUSTOMERS = [
-  { avatar: '🐶', name: '柴犬上班族' },
-  { avatar: '🐱', name: '招财猫婆婆' },
-  { avatar: '🐼', name: '大胃王熊猫' },
-  { avatar: '🦊', name: '狐狸小姐' },
-  { avatar: '🐻', name: '小熊学生' },
-  { avatar: '🐰', name: '兔兔甜品控' },
-];
 
 function isCardPlate(type) {
   return type === CARD_PLATE_TYPE;
@@ -4244,10 +3908,6 @@ const state = {
   reviveUsed: false,
   activeCardPlateId: null,
   stageMatches: 0,
-  currentOrder: null, // { customer: { avatar, name }, items: [type1, type2, type3] }
-  gachaPlates: 0,     // 0..4 plates collected toward next Gachapon capsule
-  gachaReady: 0,      // unopened Gachapon capsules ready to crack open!
-  ordersCompleted: 0,
   combo: 0,
   maxCombo: 0,
   lastMatchTime: 0,
@@ -4286,14 +3946,7 @@ const els = {
   hudServeTimer: $('hud-serve-timer'),
   hudScore: $('hud-score'),
   hudRemain: $('hud-remain'),
-  orderTicket: $('order-ticket'),
-  customerAvatar: $('customer-avatar'),
-  orderDishes: $('order-dishes'),
-  btnGachaMachine: $('btn-gacha-machine'),
-  gachaPips: $('gacha-pips'),
-  gachaStatus: $('gacha-status'),
-  gachaReadyBadge: $('gacha-ready-badge'),
-  gachaBigCapsule: $('gacha-big-capsule'),
+  tickerText: $('ticker-text'),
   board: $('board'),
   fxLayer: $('fx-layer'),
   conveyorTrack: $('conveyor-track'),
@@ -4391,187 +4044,13 @@ function addRunScore(points) {
 }
 
 function updateRivalTicker() {
-  // Replaced by live Customer Order + 5-Plate Gachapon Machine bar
-}
-
-// ================= CUSTOMER ORDER & 5-PLATE GACHAPON MACHINE =================
-function isOrderStillFulfillable(order) {
-  if (!order || !order.items || order.items.length !== 3) return false;
-  const availCounts = {};
-  for (const t of state.tiles) {
-    if (t.status === 'cleared' || isWildType(t.type) || isCardPlate(t.type)) continue;
-    availCounts[t.type] = (availCounts[t.type] || 0) + 1;
-  }
-  const need = {};
-  for (const type of order.items) {
-    need[type] = (need[type] || 0) + 1;
-    if ((availCounts[type] || 0) < need[type]) return false;
-  }
-  return true;
-}
-
-function generateNextOrder(avoidAvatar = null) {
-  const remainingNormal = state.tiles.filter(
-    t => t.status !== 'cleared' && !isWildType(t.type) && !isCardPlate(t.type)
-  );
-  if (remainingNormal.length < 3) {
-    state.currentOrder = null;
-    renderOrderBar();
-    return;
-  }
-
-  let pickedTiles = [];
-  if (remainingNormal.length === 3) {
-    // Final 3 plates -> exact final customer order so the stage always closes cleanly!
-    pickedTiles = remainingNormal.slice();
+  const { rank, above } = buildPersonalRanking(save.profile, save.stats);
+  if (above) {
+    const gap = Math.max(1, above.score - Math.max(state.runScore, save.stats.highScore));
+    els.tickerText.textContent = `🔥 当前第${rank}名！再得 ${gap.toLocaleString()} 分就能超越「${above.name}」！`;
   } else {
-    // Prioritize immediately reachable tiles (dock + unblocked board + belt) so orders feel super fair & huntable!
-    const dockNormal = state.dock
-      .filter(id => !state.matchingIds.has(id))
-      .map(id => getTileById(id))
-      .filter(t => t && !isWildType(t.type));
-    const unblockedBoard = remainingNormal.filter(t => t.status === 'board' && !isTileBlocked(t));
-    const beltNormal = remainingNormal.filter(t => t.status === 'belt');
-
-    const reachable = [...dockNormal, ...unblockedBoard, ...beltNormal];
-    const pool = reachable.length >= 3 ? reachable : remainingNormal;
-
-    const shuffled = pool.slice();
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-
-    // Seed up to 1 dish already sitting in the player's dock so keeping useful plates feels rewarding!
-    if (dockNormal.length > 0) {
-      const seed = dockNormal[Math.floor(Math.random() * dockNormal.length)];
-      pickedTiles.push(seed);
-    }
-
-    // Fill remaining order slots preferring distinct types first (real 3-dish meal combo!)
-    for (const cand of shuffled) {
-      if (pickedTiles.length >= 3) break;
-      if (pickedTiles.some(p => p.id === cand.id)) continue;
-      if (!pickedTiles.some(p => p.type === cand.type)) {
-        pickedTiles.push(cand);
-      }
-    }
-    for (const cand of shuffled) {
-      if (pickedTiles.length >= 3) break;
-      if (pickedTiles.some(p => p.id === cand.id)) continue;
-      pickedTiles.push(cand);
-    }
-    for (const cand of remainingNormal) {
-      if (pickedTiles.length >= 3) break;
-      if (pickedTiles.some(p => p.id === cand.id)) continue;
-      pickedTiles.push(cand);
-    }
+    els.tickerText.textContent = `👑 个人榜第 1 名领跑中！最高分 ${save.stats.highScore.toLocaleString()} 分`;
   }
-
-  const custPool = CUSTOMERS.filter(c => c.avatar !== avoidAvatar);
-  const customer = custPool[Math.floor(Math.random() * custPool.length)] || CUSTOMERS[0];
-  state.currentOrder = {
-    customer,
-    items: pickedTiles.slice(0, 3).map(t => t.type),
-  };
-  renderOrderBar();
-}
-
-function renderOrderBar() {
-  if (!els.orderDishes || !els.customerAvatar) return;
-  if (!state.currentOrder) {
-    els.customerAvatar.textContent = '🎉';
-    els.orderDishes.innerHTML = '';
-    return;
-  }
-
-  els.customerAvatar.textContent = state.currentOrder.customer.avatar;
-
-  const dockAvailable = {};
-  for (const id of state.dock) {
-    if (state.matchingIds.has(id)) continue;
-    const t = getTileById(id);
-    if (t && !isWildType(t.type)) {
-      dockAvailable[t.type] = (dockAvailable[t.type] || 0) + 1;
-    }
-  }
-
-  els.orderDishes.innerHTML = state.currentOrder.items
-    .map((type) => {
-      const info = getTileType(type);
-      const isMatched = (dockAvailable[type] || 0) > 0;
-      if (isMatched) dockAvailable[type]--;
-      return `
-        <div class="order-dish-slot${isMatched ? ' matched' : ''}" title="${info.name}">
-          ${info.svg}
-          ${isMatched ? '<span class="order-dish-check">✓</span>' : ''}
-        </div>
-      `;
-    })
-    .join('');
-}
-
-function renderGachaUI() {
-  if (!els.btnGachaMachine || !els.gachaPips || !els.gachaStatus) return;
-  const pips = els.gachaPips.querySelectorAll('.gacha-pip');
-  pips.forEach((pip, i) => {
-    pip.classList.toggle('filled', state.gachaReady > 0 || i < state.gachaPlates);
-  });
-
-  const hasReady = state.gachaReady > 0;
-  els.btnGachaMachine.classList.toggle('has-ready', hasReady);
-  if (els.gachaReadyBadge) {
-    els.gachaReadyBadge.textContent = String(state.gachaReady);
-  }
-  els.gachaStatus.textContent = hasReady ? '点开扭蛋!' : `${state.gachaPlates}/${GACHA_PLATES_NEEDED} 盘`;
-}
-
-function addGachaPlates(amount = 1) {
-  if (state.gameOver) return;
-  state.gachaPlates += amount;
-  let unlocked = 0;
-  while (state.gachaPlates >= GACHA_PLATES_NEEDED) {
-    state.gachaPlates -= GACHA_PLATES_NEEDED;
-    state.gachaReady += 1;
-    unlocked++;
-  }
-  renderGachaUI();
-  if (unlocked > 0) {
-    sound.playWin();
-    showToast(`🎰 满 5 盘！掉出 ${unlocked} 颗扭蛋，点右上扭蛋机抽卡！`);
-  }
-}
-
-function openGachaModal() {
-  if (state.gameOver) return;
-  if (state.gachaReady <= 0) {
-    sound.playBlocked();
-    const need = GACHA_PLATES_NEEDED - state.gachaPlates;
-    showToast(`🍽️ 再攒 ${need} 个空盘就能摇出扭蛋啦！`);
-    return;
-  }
-
-  sound.playItem();
-  const canUndo = state.history.some(m => state.dock.includes(m.tileId) && !state.matchingIds.has(m.tileId));
-  const canWild = getActiveDockCount() < DOCK_CAPACITY;
-  const btnUndo = $('btn-flow-undo');
-  const btnWild = $('btn-flow-wild');
-  if (btnUndo) btnUndo.disabled = !canUndo;
-  if (btnWild) btnWild.disabled = !canWild;
-
-  if (els.gachaBigCapsule) {
-    els.gachaBigCapsule.classList.remove('shaking', 'opened');
-    void els.gachaBigCapsule.offsetWidth;
-    els.gachaBigCapsule.classList.add('shaking');
-    setTimeout(() => {
-      if (els.gachaBigCapsule) {
-        els.gachaBigCapsule.classList.remove('shaking');
-        els.gachaBigCapsule.classList.add('opened');
-      }
-    }, 420);
-  }
-
-  openModal('modal-card-pick');
 }
 
 // ================= HOME UI =================
@@ -5041,10 +4520,6 @@ function startRun(stageNum = 1, keepScore = false) {
   state.lastMatchTime = 0;
   state.stageMatches = 0;
   state.activeCardPlateId = null;
-  state.currentOrder = null;
-  state.gachaPlates = 0;
-  state.gachaReady = 0;
-  state.ordersCompleted = 0;
   state.gameOver = false;
   state.startTime = Date.now();
   state.serveTimerSec = SERVE_INTERVAL_SEC;
@@ -5072,16 +4547,11 @@ function startRun(stageNum = 1, keepScore = false) {
   state.inFlightIds.clear();
   assignBoardRenderOrder();
   syncUnifiedPlateSize();
+  updateRivalTicker();
   renderAll(true);
-  generateNextOrder();
-  renderGachaUI();
   requestAnimationFrame(() => {
     syncUnifiedPlateSize();
     syncBoardStates();
-    if (!state.currentOrder || !isOrderStillFulfillable(state.currentOrder)) {
-      generateNextOrder();
-    }
-    renderOrderBar();
   });
 }
 
@@ -5160,8 +4630,6 @@ function updateGameHUD() {
   els.dockWrapper.classList.toggle('danger', isDanger);
   const appEl = $('app');
   if (appEl) appEl.classList.toggle('danger-vignette', isDanger);
-  renderOrderBar();
-  renderGachaUI();
   updateBeltCountUI();
 }
 
@@ -5591,50 +5059,15 @@ function processDockMatches(justAddedType) {
   let matchedTriple = null;
   let matchedNormalType = null;
   let isWildMatch = false;
-  let isOrderMatch = false;
-  let wildPullType = null;
 
-  // Priority 1: Check Customer 3-Dish Order Ticket (🍱 上菜出餐! Exact 3 dishes OR 2 dishes + 1 Wild!)
-  if (state.currentOrder && state.currentOrder.items?.length === 3) {
-    const tempUsed = new Set();
-    const orderMatchedIds = [];
-    const missingTypes = [];
-
-    for (const reqType of state.currentOrder.items) {
-      const candidates = groups[reqType] || [];
-      const foundId = candidates.find(id => !tempUsed.has(id));
-      if (foundId) {
-        tempUsed.add(foundId);
-        orderMatchedIds.push(foundId);
-      } else {
-        missingTypes.push(reqType);
-      }
-    }
-
-    if (missingTypes.length === 0 && orderMatchedIds.length === 3) {
-      matchedTriple = orderMatchedIds;
-      matchedNormalType = state.currentOrder.items[0];
-      isOrderMatch = true;
-    } else if (missingTypes.length === 1 && orderMatchedIds.length === 2 && wildIds.length >= 1) {
-      matchedTriple = [orderMatchedIds[0], orderMatchedIds[1], wildIds[0]];
-      matchedNormalType = missingTypes[0];
-      wildPullType = missingTypes[0];
-      isWildMatch = true;
-      isOrderMatch = true;
-    }
-  }
-
-  // Priority 2: Classic 3-of-a-Kind Pack (🍣 招牌三贯盛!)
-  if (!matchedTriple) {
-    if (!isWildType(justAddedType) && groups[justAddedType]?.length >= 3) {
-      matchedTriple = groups[justAddedType].slice(0, 3);
-      matchedNormalType = justAddedType;
-    } else {
-      const anyTripleType = Object.keys(groups).find(k => groups[k].length >= 3);
-      if (anyTripleType) {
-        matchedTriple = groups[anyTripleType].slice(0, 3);
-        matchedNormalType = anyTripleType;
-      }
+  if (!isWildType(justAddedType) && groups[justAddedType]?.length >= 3) {
+    matchedTriple = groups[justAddedType].slice(0, 3);
+    matchedNormalType = justAddedType;
+  } else {
+    const anyTripleType = Object.keys(groups).find(k => groups[k].length >= 3);
+    if (anyTripleType) {
+      matchedTriple = groups[anyTripleType].slice(0, 3);
+      matchedNormalType = anyTripleType;
     }
   }
 
@@ -5645,7 +5078,6 @@ function processDockMatches(justAddedType) {
     if (preferredPair) {
       matchedTriple = [groups[preferredPair][0], groups[preferredPair][1], wildIds[0]];
       matchedNormalType = preferredPair;
-      wildPullType = preferredPair;
       isWildMatch = true;
     } else if (wildIds.length >= 3) {
       matchedTriple = wildIds.slice(0, 3);
@@ -5666,44 +5098,38 @@ function processDockMatches(justAddedType) {
     state.lastMatchTime = now;
     if (state.combo > state.maxCombo) state.maxCombo = state.combo;
 
-    const basePts = isOrderMatch ? (isWildMatch ? 350 : 250) : (isWildMatch ? 300 : 120);
+    const basePts = isWildMatch ? 300 : 100;
     const gainedPts = basePts + (state.combo - 1) * 50;
     addRunScore(gainedPts);
 
     save.stats.totalMatches = (save.stats.totalMatches || 0) + 1;
     state.stageMatches++;
-    if (isOrderMatch) state.ordersCompleted++;
     if (state.combo > (save.stats.bestCombo || 0)) {
       save.stats.bestCombo = state.combo;
     }
     writeSave();
 
-    const midSlotIdx = Math.max(0, state.dock.indexOf(matchedTriple[1]));
-    const accent = isOrderMatch ? '#ff9f1c' : (isWildMatch ? '#ffb703' : getTileType(matchedNormalType).accent);
-    const custAvatar = state.currentOrder?.customer?.avatar || '🍱';
-    const customLabel = isOrderMatch
-      ? `${custAvatar} 上菜成功！+${gainedPts}`
-      : isWildMatch
-        ? (matchedNormalType === WILD_TYPE_ID ? `🌟 三连金箔！+${gainedPts}` : `✨ 金箔三贯！+${gainedPts}`)
-        : `🍣 招牌三贯盛！+${gainedPts}`;
-
-    if (isOrderMatch && els.orderTicket) {
-      els.orderTicket.classList.remove('order-celebrate');
-      void els.orderTicket.offsetWidth;
-      els.orderTicket.classList.add('order-celebrate');
+    // Stage 2 in-flow Card Plate milestone: spawns on match #3, then every 7 matches!
+    if (state.stage === 2 && (state.stageMatches === 3 || (state.stageMatches > 3 && (state.stageMatches - 3) % 7 === 0))) {
+      setTimeout(() => spawnBeltCardPlate(), 520);
     }
+
+    const midSlotIdx = Math.max(0, state.dock.indexOf(matchedTriple[1]));
+    const accent = isWildMatch ? '#ffb703' : getTileType(matchedNormalType).accent;
+    const customLabel = isWildMatch
+      ? (matchedNormalType === WILD_TYPE_ID ? `🌟 三连金箔！+${gainedPts}` : `✨ 金箔万能配对！+${gainedPts}`)
+      : null;
 
     setTimeout(() => {
       matchedTriple.forEach(id => state.inFlightIds.delete(id));
-      if (isWildMatch && wildPullType && !isWildType(wildPullType)) {
-        pullHiddenPartnerForWild(wildPullType, midSlotIdx);
+      if (isWildMatch && matchedNormalType && !isWildType(matchedNormalType)) {
+        pullHiddenPartnerForWild(matchedNormalType, midSlotIdx);
       }
       renderDock(false);
-      sound.playMatch(isOrderMatch ? Math.max(2, state.combo) : (isWildMatch ? Math.max(3, state.combo) : state.combo));
+      sound.playMatch(isWildMatch ? Math.max(3, state.combo) : state.combo);
       spawnMatchParticles(midSlotIdx, accent, state.combo, gainedPts, customLabel);
 
       setTimeout(() => {
-        const prevAvatar = state.currentOrder?.customer?.avatar || null;
         matchedTriple.forEach(id => {
           const tileObj = getTileById(id);
           if (tileObj) tileObj.status = 'cleared';
@@ -5711,27 +5137,9 @@ function processDockMatches(justAddedType) {
           const idx = state.dock.indexOf(id);
           if (idx !== -1) state.dock.splice(idx, 1);
         });
-
-        // Empty plates drop into the 5-plate Bikkura-Pon Gachapon chute!
-        addGachaPlates(isOrderMatch ? 2 : 1);
-
-        // Refresh Customer Order (always new customer after order clear, or refresh if triple exhausted a required dish)
-        if (isOrderMatch || !isOrderStillFulfillable(state.currentOrder)) {
-          generateNextOrder(prevAvatar);
-        }
-
         renderDock(true);
         updateGameHUD();
         checkVictoryOrFail();
-
-        // Chain check: if plates already sitting on the wooden table fulfill the brand-new order, auto-serve!
-        if (!state.gameOver && state.currentOrder) {
-          setTimeout(() => {
-            if (!state.gameOver && state.matchingIds.size === 0) {
-              processDockMatches(null);
-            }
-          }, 220);
-        }
       }, 280);
     }, 200);
   } else {
@@ -5806,7 +5214,6 @@ function checkVictoryOrFail() {
         sound.playMatch(2);
         spawnMatchParticles(firstSlot, typeInfo.accent, 2, 150, '✨ 大将神助攻！');
         showToast('✨ 引导护航！帮你凑齐消掉一组！');
-        if (!isOrderStillFulfillable(state.currentOrder)) generateNextOrder();
         renderDock(true);
         updateGameHUD();
         checkVictoryOrFail();
@@ -5820,12 +5227,8 @@ function checkVictoryOrFail() {
   }
 }
 
-// ================= GACHAPON CAPSULE POWER-UP CARDS (撤回卡 / 洗牌卡 / 万能卡) =================
+// ================= IN-FLOW POWER-UP CARDS (撤回卡 / 洗牌卡 / 万能卡) =================
 function consumeActiveCardPlate() {
-  if (state.gachaReady > 0) {
-    state.gachaReady = Math.max(0, state.gachaReady - 1);
-    renderGachaUI();
-  }
   if (!state.activeCardPlateId) return;
   const cardTile = getTileById(state.activeCardPlateId);
   if (cardTile) {
@@ -5860,7 +5263,7 @@ function useFlowCard(cardKey) {
     state.history.push({ tileId: wildTile.id, from: 'wild_card' });
 
     const insertIdx = insertIntoDock(wildTile.id);
-    animateFlyToDock(els.btnGachaMachine || els.conveyorTrack, wildTile.id, WILD_TYPE_ID, 0, insertIdx);
+    animateFlyToDock(els.conveyorTrack, wildTile.id, WILD_TYPE_ID, 0, insertIdx);
     renderDock(true);
     updateGameHUD();
     showToast(TEXT.toastWildUsed);
@@ -6080,12 +5483,11 @@ function reviveWithCard(cardType) {
       spawnMatchParticles(firstSlot, typeInfo.accent, 2, 200, '✨ 万能消组复活！');
       showToast('✨ 万能消组卡生效，已复活！');
     } else {
-      // Fallback if all 6 plates in dock are distinct: free 2 slots + gift 1 ready Gachapon capsule!
+      // Fallback if all 6 plates in dock are distinct: free 2 slots + drop a gleaming Card Plate onto belt!
       returnDockTilesToBelt(2);
-      state.gachaReady += 1;
-      renderGachaUI();
+      spawnBeltCardPlate();
       sound.playItem();
-      showToast('🎰 腾出 2 格并获赠 1 颗扭蛋！');
+      showToast('✨ 腾出 2 格并在滚动带送上道具选卡！');
     }
   } else if (cardType === 'shuffle_rescue') {
     returnDockTilesToBelt(2);
@@ -6098,7 +5500,6 @@ function reviveWithCard(cardType) {
     showToast('🧹 已腾出 3 个空位复活！');
   }
 
-  if (!isOrderStillFulfillable(state.currentOrder)) generateNextOrder();
   renderDock(true);
   updateGameHUD();
   checkVictoryOrFail();
@@ -6219,9 +5620,7 @@ function bindEvents() {
     openModal('modal-ranking');
   };
   $('btn-open-ranking').addEventListener('click', openRank);
-  if (els.btnGachaMachine) {
-    els.btnGachaMachine.addEventListener('click', openGachaModal);
-  }
+  $('btn-ticker-rank').addEventListener('click', openRank);
   $('btn-win-ranking').addEventListener('click', () => {
     closeModal('modal-victory');
     openRank();
